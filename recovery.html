@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="theme-color" content="#0f1226">
+  <title>KOT — Sauvegarde de secours</title>
+  <link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+  <main class="kot-rescue">
+    <h1>Sauvegarde de secours</h1>
+    <p>Cette page lit tes données directement, même si l'application ne démarre plus. Elle ne modifie et n'efface rien.</p>
+    <button class="kot-btn" id="prepare" type="button">1. Préparer le fichier</button>
+    <button class="kot-btn" id="save" type="button" disabled>2. Enregistrer le fichier</button>
+    <p class="kot-note" id="status" aria-live="polite"></p>
+    <a class="kot-btn secondary" href="./">Retour à l'application</a>
+  </main>
+  <script type="module" src="recovery.js"></script>
+</body>
+</html>
