@@ -1,5 +1,5 @@
 {
-  "recommended": "0.1.0",
+  "recommended": "0.1.2",
   "versions": [
     {
       "id": "0.1.0",
@@ -38,6 +38,48 @@
         "js/tests-touch.js",
         "js/tests-version.js",
         "js/ui.js",
+        "test-event.ics"
+      ]
+    },
+    {
+      "id": "0.1.2",
+      "label": "Test de l'iPad, calendrier revu",
+      "date": "2026-12-01",
+      "css": [
+        "css/app.css"
+      ],
+      "files": [
+        "css/app.css",
+        "js/app.js",
+        "js/db.js",
+        "js/tests-device.js",
+        "js/tests-files.js",
+        "js/tests-media.js",
+        "js/tests-touch.js",
+        "js/tests-version.js",
+        "js/ui.js",
+        "test-event-d.ics",
+        "test-event.ics"
+      ]
+    },
+    {
+      "id": "0.1.3",
+      "label": "Test de mise à jour",
+      "date": "2026-12-01",
+      "css": [
+        "css/app.css"
+      ],
+      "files": [
+        "css/app.css",
+        "js/app.js",
+        "js/db.js",
+        "js/tests-device.js",
+        "js/tests-files.js",
+        "js/tests-media.js",
+        "js/tests-touch.js",
+        "js/tests-version.js",
+        "js/ui.js",
+        "test-event-d.ics",
         "test-event.ics"
       ]
     },

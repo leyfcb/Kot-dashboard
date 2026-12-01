@@ -1,7 +1,7 @@
 // Service Worker : fonctionnement hors connexion.
 // Fichiers du socle : réseau d'abord. Dossiers de version (immuables) : cache d'abord.
 // Il ne gère que le code : il ne touche jamais à IndexedDB.
-const CORE_CACHE = 'kot-core-1';
+const CORE_CACHE = 'kot-core-2';
 const CORE = [
   './', 'index.html', 'launcher.js', 'launcher.css', 'recovery.html', 'recovery.js',
   'manifest.webmanifest', 'versions.json',
@@ -41,6 +41,15 @@ async function releaseFirst(request, id) {
   return response;
 }
 
+// Événements de calendrier préparés sur l'appareil : jamais envoyés au réseau.
+async function localCalendar(request) {
+  const cache = await caches.open('kot-ics');
+  const found = await cache.match(request, { ignoreSearch: true });
+  return found || new Response('Événement introuvable.', {
+    status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(CORE_CACHE);
   const network = fetch(request.url, { cache: 'no-store', credentials: 'same-origin' })
@@ -71,6 +80,10 @@ self.addEventListener('fetch', (event) => {
   const scope = new URL(self.registration.scope);
   if (request.method !== 'GET' || url.origin !== scope.origin) return;
   if (!url.pathname.startsWith(scope.pathname)) return;
-  const match = url.pathname.slice(scope.pathname.length).match(/^releases\/([^/]+)\//);
+  const path = url.pathname.slice(scope.pathname.length);
+  if (path.startsWith('ics/')) { event.respondWith(localCalendar(request)); return; }
+  // Les .ics publiés sont laissés à Safari, pour qu'il puisse les confier à Calendrier.
+  if (path.endsWith('.ics') && request.mode === 'navigate') return;
+  const match = path.match(/^releases\/([^/]+)\//);
   event.respondWith(match ? releaseFirst(request, match[1]) : networkFirst(request));
 });
