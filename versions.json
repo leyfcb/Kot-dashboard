@@ -1,9 +1,9 @@
 {
-  "recommended": "0.1.2",
+  "recommended": "0.2.0",
   "versions": [
     {
       "id": "0.1.0",
-      "label": "Test de l'iPad",
+      "label": "Test de l'iPad (ancien)",
       "date": "2026-11-30",
       "css": [
         "css/app.css"
@@ -19,11 +19,12 @@
         "js/tests-version.js",
         "js/ui.js",
         "test-event.ics"
-      ]
+      ],
+      "test": "old"
     },
     {
       "id": "0.1.1",
-      "label": "Test de mise à jour",
+      "label": "Test de mise à jour (ancien)",
       "date": "2026-11-30",
       "css": [
         "css/app.css"
@@ -39,11 +40,12 @@
         "js/tests-version.js",
         "js/ui.js",
         "test-event.ics"
-      ]
+      ],
+      "test": "old"
     },
     {
       "id": "0.1.2",
-      "label": "Test de l'iPad, calendrier revu",
+      "label": "Test de l'iPad",
       "date": "2026-12-01",
       "css": [
         "css/app.css"
@@ -60,11 +62,12 @@
         "js/ui.js",
         "test-event-d.ics",
         "test-event.ics"
-      ]
+      ],
+      "test": "diagnostic"
     },
     {
       "id": "0.1.3",
-      "label": "Test de mise à jour",
+      "label": "Test de mise à jour (ancien)",
       "date": "2026-12-01",
       "css": [
         "css/app.css"
@@ -81,7 +84,8 @@
         "js/ui.js",
         "test-event-d.ics",
         "test-event.ics"
-      ]
+      ],
+      "test": "old"
     },
     {
       "id": "0.1.9",
@@ -92,6 +96,61 @@
         "js/app.js"
       ],
       "test": "broken"
+    },
+    {
+      "id": "0.2.0",
+      "label": "Navigation, thèmes et sauvegarde",
+      "date": "2026-12-01",
+      "css": [
+        "css/tokens.css",
+        "css/base.css",
+        "css/layout.css",
+        "css/components.css"
+      ],
+      "files": [
+        "css/base.css",
+        "css/components.css",
+        "css/layout.css",
+        "css/tokens.css",
+        "js/app.js",
+        "js/core/actions.js",
+        "js/core/bus.js",
+        "js/core/clock.js",
+        "js/core/dates.js",
+        "js/core/dom.js",
+        "js/core/ids.js",
+        "js/core/modules.js",
+        "js/core/register.js",
+        "js/core/router.js",
+        "js/core/theme.js",
+        "js/data/backup.js",
+        "js/data/db.js",
+        "js/data/format.js",
+        "js/data/idb.js",
+        "js/data/repo.js",
+        "js/data/settings.js",
+        "js/data/snapshots.js",
+        "js/modules/home.js",
+        "js/modules/more.js",
+        "js/modules/notes.js",
+        "js/modules/placeholder.js",
+        "js/modules/settings/appearance.js",
+        "js/modules/settings/data.js",
+        "js/modules/settings/history.js",
+        "js/modules/settings/import.js",
+        "js/modules/settings/index.js",
+        "js/modules/settings/modules.js",
+        "js/modules/settings/privacy.js",
+        "js/modules/settings/snapshots.js",
+        "js/modules/settings/version.js",
+        "js/ui/icons.js",
+        "js/ui/modal.js",
+        "js/ui/nav.js",
+        "js/ui/note-editor.js",
+        "js/ui/page.js",
+        "js/ui/share.js",
+        "js/ui/toast.js"
+      ]
     }
   ]
 }

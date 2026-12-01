@@ -51,7 +51,8 @@ async function prepare() {
     const db = await openExisting(name);
     if (!db) continue;
     const stores = {};
-    for (const store of Array.from(db.objectStoreNames)) {
+    // La rubrique « secrets » (clés futures) n'est jamais exportée.
+    for (const store of Array.from(db.objectStoreNames).filter((s) => s !== 'secrets')) {
       stores[store] = await readStore(db, store);
       total += stores[store].length;
     }

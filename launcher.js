@@ -90,6 +90,9 @@ function rescue(message, detail) {
     manifest.versions
       .filter((v) => !v.test && v.id !== good)
       .forEach((v) => box.append(action(`Essayer la version ${v.id}`, go(v.id), true)));
+    manifest.versions
+      .filter((v) => v.test === 'diagnostic' && v.id !== good)
+      .forEach((v) => box.append(action('Lancer le test de l\'iPad', go(v.id), true)));
   }
   box.append(action('Réessayer', () => {
     const s = readState(); delete s.attempt; writeState(s); location.reload();

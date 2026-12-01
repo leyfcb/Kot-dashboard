@@ -1,7 +1,7 @@
 // Service Worker : fonctionnement hors connexion.
 // Fichiers du socle : réseau d'abord. Dossiers de version (immuables) : cache d'abord.
 // Il ne gère que le code : il ne touche jamais à IndexedDB.
-const CORE_CACHE = 'kot-core-2';
+const CORE_CACHE = 'kot-core-3';
 const CORE = [
   './', 'index.html', 'launcher.js', 'launcher.css', 'recovery.html', 'recovery.js',
   'manifest.webmanifest', 'versions.json',
