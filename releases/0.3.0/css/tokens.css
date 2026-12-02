@@ -1,0 +1,19 @@
+/* Couleurs de départ (thème Nuit). L'application les remplace selon le thème choisi. */
+:root {
+  --bg: #0f1226;
+  --surface: #1a1f3d;
+  --soft: #272d55;
+  --line: #343b6b;
+  --text: #eef0ff;
+  --muted: #abb1d6;
+  --nav: #151936;
+  --accent: #8b9aff;
+  --on-accent: #0b0e20;
+  --ink: #8b9aff;
+  --ok: #4ade9a;
+  --warn: #ffc861;
+  --ko: #ff8c95;
+  --warn-bg: #3f3a43;
+  --ko-bg: #3c2f4a;
+  color-scheme: dark;
+}
