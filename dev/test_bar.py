@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" if (ROOT / "site").is_dir() else ROOT
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 OUT.mkdir(parents=True, exist_ok=True)
-THEMES = ("bento", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
+THEMES = ("bento", "bento-nuit", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
 ROUTES = ("accueil", "rubriques", "notes", "reglages", "reglages/apparence", "reglages/meteo", "blocus", "etudes")
 DATE = re.compile(r"^(Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche) \d{1,2}(er)? \S+ · \d\d:\d\d$")
 GEOCODING = {"results": [{"id": 1, "name": "Bruxelles", "latitude": 50.85045, "longitude": 4.34878, "country": "Belgique", "admin1": "Bruxelles-Capitale"}]}

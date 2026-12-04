@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" if (ROOT / "site").is_dir() else ROOT
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 OUT.mkdir(parents=True, exist_ok=True)
-APP = "0.6.0"
-THEMES = ("bento", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
+APP = "0.7.0"
+THEMES = ("bento", "bento-nuit", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
 results, errors = [], []
 
 
@@ -214,7 +214,9 @@ with sync_playwright() as pw:
                 check(f"{tag} barre segmentée vide", not s[3]["parts"] and not s[3]["legend"] and s[3]["note"] == "Rien à compter", s[3])
                 check(f"{tag} piste blanche sur la tuile", r["track"] == "rgb(255, 255, 255)", r["track"])
             expected = {"bento": "#5b3fd9", "soleil": "#5b3fd9"}.get(theme)
-            check(f"{tag} couleur prise dans le thème", a["stroke"] == hex_rgb(r["chart"]) and (not expected or r["chart"] == expected),
+            # Bento nuit : sur les tuiles vives, la couleur principale des graphiques est le blanc.
+            main_colour = "#ffffff" if theme == "bento-nuit" else r["chart"]
+            check(f"{tag} couleur prise dans le thème", a["stroke"] == hex_rgb(main_colour) and (not expected or r["chart"] == expected),
                   "" if a["stroke"] == hex_rgb(r["chart"]) else f'{a["stroke"]} / {r["chart"]}')
             check(f"{tag} texte lisible (>= 4,5)", r["textMin"] >= 4.5, f'minimum {r["textMin"]:.2f}')
             worst = min(r["marks"], key=lambda m: m["r"])

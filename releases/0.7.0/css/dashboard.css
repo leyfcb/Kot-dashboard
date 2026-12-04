@@ -1,0 +1,96 @@
+/* Tableau de bord : grille de 6 colonnes ; blocs S (2 colonnes), M (3), L (6). */
+.board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.widget { position: relative; grid-column: span 3; min-width: 0; }
+.widget.size-s { grid-column: span 2; }
+.widget.size-m { grid-column: span 3; }
+.widget.size-l { grid-column: span 6; }
+.widget-body > * + * { margin-top: 12px; }
+.board + .stack:not(:empty) { margin-top: 18px; }
+.home-tools { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.home-tools:empty { display: none; }
+.home-tools strong { margin-right: auto; font-size: 18px; }
+.home-tools + .board { margin-top: 12px; }
+.stack + .home-tools { margin-top: 10px; }
+
+.clock { font-size: 84px; font-weight: 200; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.size-s .clock { font-size: 52px; }
+.size-l .clock { font-size: 120px; }
+.today { color: var(--muted); font-size: 22px; }
+.size-l .today { font-size: 26px; }
+
+.now { display: flex; align-items: center; gap: 12px; }
+.now > .icon { width: 52px; height: 52px; color: var(--ink); }
+.now-text { display: flex; flex-direction: column; min-width: 0; }
+.temp { font-size: 46px; font-weight: 300; line-height: 1; }
+.size-s .temp { font-size: 38px; }
+.days { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.days li { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 2px; border-radius: 12px; background: var(--soft); }
+.days .icon { width: 28px; height: 28px; color: var(--ink); }
+.days .rain { color: var(--ink); font-weight: 600; }
+.source { display: block; }
+
+.shortcuts { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.shortcut { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; }
+.shortcut .icon { width: 28px; height: 28px; color: var(--module, var(--ink)); }
+.shortcut.soon { border-style: dashed; background: transparent; color: var(--muted); }
+.shortcut:active { opacity: .7; }
+
+/* Personnalisation */
+.board.editing .widget { outline: 2px dashed var(--line); outline-offset: 3px; }
+.board.editing .widget-body { opacity: .8; pointer-events: none; }
+.widget-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.widget-bar strong { flex: 1 0 100%; }
+.widget-bar .grip { margin-right: auto; }
+.board.editing .widget-body > h2 { display: none; }
+.tool { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: var(--soft); color: var(--text); cursor: pointer; -webkit-appearance: none; appearance: none; }
+.tool:disabled { opacity: .35; }
+.tool:active { opacity: .7; }
+.grip { touch-action: none; cursor: grab; background: var(--accent); color: var(--on-accent); }
+.seg { display: flex; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.seg button { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: var(--soft); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.widget.dragging { z-index: 8; opacity: .92; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+.widget.drop { outline: 3px solid var(--accent); }
+
+.search { display: flex; flex-wrap: wrap; gap: 10px; }
+.search input { flex: 1; min-width: 180px; }
+
+@media (max-width: 700px) {
+  .widget, .widget.size-m, .widget.size-l { grid-column: span 6; }
+  .widget.size-s { grid-column: span 3; }
+  .clock { font-size: 64px; }
+}
+/* Écran partagé très étroit : la grande horloge doit tenir dans son bloc. */
+@media (max-width: 460px) {
+  .size-l .clock { font-size: 76px; }
+  .size-l .today { font-size: 20px; }
+}
+
+/* Habillage des thèmes Bento et Soleil (attribut data-look posé par core/theme.js). */
+:root[data-look] h1, :root[data-look] h2 { font-weight: 800; }
+:root[data-look] .card { border-color: transparent; border-radius: 26px; }
+:root[data-look] .clock, :root[data-look] .temp { font-weight: 700; }
+:root[data-look] .shortcut:not(.soon) { border-color: transparent; }
+:root[data-look] .shortcut .icon { box-sizing: content-box; width: 24px; height: 24px; padding: 6px; border-radius: 12px; background: var(--module, var(--soft)); color: #2a2340; }
+/* Bento : chaque bloc a son fond pastel, les éléments intérieurs sont blancs. */
+:root[data-look="bento"] .widget { --soft: #ffffff; --line: rgba(42, 35, 64, .28); }
+:root[data-look="bento"] .widget[data-widget="clock"] { background: var(--tile-clock); }
+:root[data-look="bento"] .widget[data-widget="weather"] { background: var(--tile-weather); }
+:root[data-look="bento"] .widget[data-widget="notes"] { background: var(--tile-notes); }
+:root[data-look="bento"] .widget[data-widget="backup"] { background: var(--tile-backup); }
+:root[data-look="bento"] .widget[data-widget="shortcuts"] { background: var(--tile-shortcuts); }
+:root[data-look="bento"] .widget[data-widget="reminders"] { background: var(--tile-reminders); }
+:root[data-look="bento"] .widget[data-widget="agenda"] { background: var(--tile-agenda); }
+:root[data-look="bento"] .widget[data-widget="tasks"] { background: var(--tile-tasks); }
+:root[data-look="bento"] .widget[data-widget="habits"] { background: var(--tile-habits); }
+/* Avertissements plus lumineux ; les éléments « bientôt » gardent un contour pointillé bien visible. */
+:root[data-look] .notice.warn { background: #fff6da; }
+:root[data-look] .shortcut.soon, :root[data-look="bento"] .widget .shortcut.soon { border-color: rgba(42, 35, 64, .36); }
+
+/* Bento nuit : zones en couleurs vives, texte blanc, boutons blancs. */
+:root[data-look="bento"][data-vivid] .widget { --text: #ffffff; --muted: rgba(255, 255, 255, .92); --soft: rgba(12, 6, 32, .28); --line: rgba(255, 255, 255, .3); --accent: #ffffff; --on-accent: #2a1252; --ink: #ffffff; --warn: #ffe08a; --ko: #ffd0d6; color: var(--text); box-shadow: 0 8px 22px rgba(0, 0, 0, .32); }
+:root[data-vivid] .widget .notice.warn, :root[data-vivid] .widget .notice.ko { background: rgba(12, 6, 32, .32); }
+:root[data-vivid] .notice.warn { background: var(--warn-bg); }
+:root[data-look="bento"][data-vivid] .widget .shortcut:not(.soon) { background: rgba(255, 255, 255, .2); }
+:root[data-look="bento"][data-vivid] .widget .shortcut.soon { border-color: rgba(255, 255, 255, .45); }

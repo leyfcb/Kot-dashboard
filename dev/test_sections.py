@@ -16,9 +16,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" if (ROOT / "site").is_dir() else ROOT
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 OUT.mkdir(parents=True, exist_ok=True)
-THEMES = ("bento", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
+THEMES = ("bento", "bento-nuit", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
 ORDER = ["studies", "exams", "agenda", "tasks", "habits", "kitchen", "budget", "time", "notes", "modes", "extras", "settings"]
-READY = {"notes": "Disponible", "modes": "Horloge disponible", "settings": "Disponible"}
+READY = {"agenda": "Disponible", "notes": "Disponible", "modes": "Horloge disponible", "settings": "Disponible"}
 results, errors = [], []
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout de la version 0.6.0 (Chromium, tailles de l'iPad mini 4).
+"""Tests de bout en bout de la version 0.7.0 (Chromium, tailles de l'iPad mini 4).
 
 Reprend les scénarios de la 0.2.0 (test_j1.py, version remplacée) et ajoute le tableau de bord,
 la météo (réponses SIMULÉES, au format décrit par la documentation d'Open-Meteo), la veille
@@ -14,12 +14,12 @@ import test_j1 as base
 from test_j1 import (LANDSCAPE, PORTRAIT, OUT, button, check, css, expect, go, notes, open_app, rows,
                      sync_playwright, title, toast)
 
-APP = "0.6.0"
+APP = "0.7.0"
 OLD = base.OLD
 base.APP = APP
 base.START_THEME = ("Bento", "#f2eee8")
-base.THEMES = ("bento", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
-base.NEXT = ("0.6.1", "0.6.2", "0.6.3")
+base.THEMES = ("bento", "bento-nuit", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
+base.NEXT = ("0.7.1", "0.7.2", "0.7.3")
 base.ROUTES = base.ROUTES + ["reglages/meteo", "reglages/veille", "reglages/graphiques"]
 
 GEOCODING = {"results": [
@@ -58,17 +58,30 @@ def new_page(browser, viewport=None, **options):
 base.new_page = new_page
 
 
+# Les blocs arrivés en 0.7.0 sont contrôlés par test_agenda.py ; ici on suit les cinq d'origine.
+LATER = ("reminders", "agenda")
+ORIGINAL = ".board .widget:not([data-widget=reminders]):not([data-widget=agenda])"
+
+
 def order(page):
-    return page.locator(".board .widget").evaluate_all("els => els.map((e) => e.dataset.widget)")
+    return page.locator(ORIGINAL).evaluate_all("els => els.map((e) => e.dataset.widget)")
 
 
 def sizes(page):
-    return page.locator(".board .widget").evaluate_all("els => els.map((e) => e.className.match(/size-(.)/)[1])")
+    return page.locator(ORIGINAL).evaluate_all("els => els.map((e) => e.className.match(/size-(.)/)[1])")
+
+
+def hide_later(page):
+    page.evaluate("""async () => {
+      const a = await import(new URL('releases/0.7.0/js/core/actions.js', location.href).href);
+      for (const id of ['reminders', 'agenda']) await a.dispatch('dashboard.setHidden', { orientation: 'landscape', id, hidden: true });
+    }""")
+    page.wait_for_timeout(300)
 
 
 def saved_layout(page, orientation="landscape"):
     found = [r for r in rows(page, "settings") if r["id"] == f"dashboard:{orientation}"]
-    return [(e["id"], e["size"], e["hidden"]) for e in found[0]["value"]["widgets"]] if found else None
+    return [(e["id"], e["size"], e["hidden"]) for e in found[0]["value"]["widgets"] if e["id"] not in LATER] if found else None
 
 
 def bar(page, name):
@@ -85,13 +98,13 @@ def choose_city(page):
 
 def dashboard_default(page):
     go(page, "accueil")
-    check("Tableau de bord paysage : ordre de départ", order(page) == ["clock", "weather", "notes", "backup", "shortcuts"], str(order(page)))
-    check("Tableau de bord paysage : tailles de départ", sizes(page) == ["m", "m", "m", "m", "l"], str(sizes(page)))
+    check("Tableau de bord paysage : ordre de départ", order(page) == ["clock", "weather", "notes", "shortcuts", "backup"], str(order(page)))
+    check("Tableau de bord paysage : tailles de départ", sizes(page) == ["m", "m", "m", "l", "m"], str(sizes(page)))
     check("Aucun réglage écrit sans action", rows(page, "settings") == [] and rows(page, "journal") == [])
     expect(page.locator('.widget[data-widget="weather"]')).to_contain_text("Choisis une ville")
     check("Météo sans ville : aucune requête réseau", weather["requests"] == [], str(weather["requests"]))
     soon = page.locator(".shortcut.soon").count()
-    check("Raccourcis : rubriques futures en pointillés", soon == 11 and page.locator(".shortcut:not(.soon)").count() == 2, str(soon))
+    check("Raccourcis : rubriques futures en pointillés", soon == 10 and page.locator(".shortcut:not(.soon)").count() == 3, str(soon))
 
 
 def city_and_weather(page):
@@ -132,7 +145,7 @@ def weather_failures(page):
     weather["mode"] = "ok"
     # Réponses inattendues : refusées sans casser
     out = page.evaluate("""async () => {
-      const w = await import('./releases/0.6.0/js/data/weather.js');
+      const w = await import('./releases/0.7.0/js/data/weather.js');
       const bad = [null, {}, { current: {}, daily: {} }, { current: { temperature_2m: 'x' }, daily: { time: [] } }];
       const refused = bad.map((json) => { try { w.parseForecast(json); return false; } catch (e) { return e.message; } });
       const ok = w.parseForecast({ current: { temperature_2m: 3.5 }, daily: { time: ['2026-12-01'] } });
@@ -161,8 +174,8 @@ def weather_failures(page):
     # Une ville sans relevé ni réseau : message d'erreur et bouton Réessayer
     weather["mode"] = "down"
     page.evaluate("""async () => {
-      const { data } = await import('./releases/0.6.0/js/data/db.js');
-      const { local } = await import('./releases/0.6.0/js/data/db.js');
+      const { data } = await import('./releases/0.7.0/js/data/db.js');
+      const { local } = await import('./releases/0.7.0/js/data/db.js');
       await new Promise((r) => { const q = indexedDB.open('kot-snapshots'); q.onsuccess = () => { const t = q.result.transaction('meta', 'readwrite'); t.objectStore('meta').delete('weather'); t.oncomplete = () => { q.result.close(); r(); }; }; });
     }""")
     page.reload()
@@ -177,6 +190,7 @@ def weather_failures(page):
 
 def customize(page):
     go(page, "accueil")
+    hide_later(page)
     button(page, "Personnaliser").click()
     expect(page.locator(".widget-bar")).to_have_count(5)
     page.screenshot(path=str(OUT / "personnaliser-paysage.png"), full_page=True)
@@ -227,8 +241,8 @@ def customize(page):
     check("Remise par défaut annulable avant", order(page)[0] == "shortcuts")
     button(page, "Remettre la disposition par défaut").click()
     button(page.locator(".modal"), "Remettre").click()
-    expect(page.locator(".board .widget").first).to_have_attribute("data-widget", "clock")
-    check("Disposition remise par défaut", order(page) == ["clock", "weather", "notes", "backup", "shortcuts"] and sizes(page) == ["m", "m", "m", "m", "l"])
+    expect(page.locator(".board .widget").first).to_have_attribute("data-widget", "reminders")
+    check("Disposition remise par défaut", order(page) == ["clock", "weather", "notes", "shortcuts", "backup"] and sizes(page) == ["m", "m", "m", "l", "m"])
     button(page, "Terminé").click()
     expect(page.locator(".widget-bar")).to_have_count(0)
 
@@ -236,7 +250,7 @@ def customize(page):
 def orientations(browser, url):
     context, page = new_page(browser)
     open_app(page, url)
-    check("Paysage : tailles de départ", sizes(page) == ["m", "m", "m", "m", "l"])
+    check("Paysage : tailles de départ", sizes(page) == ["m", "m", "m", "l", "m"])
     page.set_viewport_size(PORTRAIT)
     page.wait_for_timeout(400)
     check("Portrait : disposition de départ propre", order(page) == ["clock", "weather", "backup", "notes", "shortcuts"] and sizes(page) == ["l", "m", "m", "l", "l"], f"{order(page)} {sizes(page)}")
@@ -253,14 +267,14 @@ def orientations(browser, url):
     check("Personnaliser en portrait : pas de débordement, cibles ≥ 44", problems <= 0 and not small, f"{problems} {small[:4]}")
     page.set_viewport_size(LANDSCAPE)
     page.wait_for_timeout(400)
-    check("Retour en paysage : disposition paysage", sizes(page) == ["m", "m", "m", "m", "l"] and page.locator(".widget-bar").count() == 5)
+    check("Retour en paysage : disposition paysage", sizes(page) == ["m", "m", "m", "l", "m"] and page.locator(".widget-bar").count() == 7)
     button(page, "Terminé").click()
     context.close()
 
 
 def layout_rules(page):
     out = page.evaluate("""async () => {
-      const l = await import('./releases/0.6.0/js/modules/dashboard/layout.js');
+      const l = await import('./releases/0.7.0/js/modules/dashboard/layout.js');
       const saved = { widgets: [{ id: 'weather', size: 'L', hidden: true }, { id: 'futur', size: 'S', hidden: false },
         { id: 'weather', size: 'S' }, { id: 'clock', size: 'XL' }, null, { size: 'M' }] };
       const list = l.layoutFor('landscape', saved);
@@ -269,12 +283,12 @@ def layout_rules(page):
                placed, same: l.place(list, 'clock', 'clock', 'after') === list, bad: l.layoutFor('landscape', 'abc').length };
     }""")
     check("Disposition enregistrée : doublons et lignes invalides ignorés, bloc inconnu conservé",
-          out["ids"] == ["weather", "futur", "clock", "notes", "backup", "shortcuts"] and out["weather"] == {"id": "weather", "size": "L", "hidden": True}, str(out["ids"]))
-    check("Disposition : taille inconnue remplacée, nouveaux blocs ajoutés", out["clock"]["size"] == "M" and out["bad"] == 5)
-    check("Déplacement avant un bloc", out["placed"][:3] == ["shortcuts", "weather", "futur"] and out["same"], str(out["placed"]))
+          out["ids"] == ["reminders", "weather", "futur", "clock", "agenda", "notes", "shortcuts", "backup"] and out["weather"] == {"id": "weather", "size": "L", "hidden": True}, str(out["ids"]))
+    check("Disposition : taille inconnue remplacée, nouveaux blocs ajoutés", out["clock"]["size"] == "M" and out["bad"] == 7)
+    check("Déplacement avant un bloc", out["placed"][:4] == ["reminders", "shortcuts", "weather", "futur"] and out["same"], str(out["placed"]))
     # Une action refuse les valeurs inconnues
     refused = page.evaluate("""async () => {
-      const a = await import('./releases/0.6.0/js/core/actions.js');
+      const a = await import('./releases/0.7.0/js/core/actions.js');
       const tries = [['dashboard.resize', { orientation: 'landscape', id: 'clock', size: 'XL' }], ['dashboard.move', { orientation: 'plafond', id: 'clock', target: 'weather', side: 'before' }],
         ['dashboard.setHidden', { orientation: 'landscape', id: 'inconnu', hidden: true }], ['weather.setPlace', { place: { name: 'X', latitude: 999, longitude: 0 } }],
         ['idle.set', { minutes: 7 }], ['clockMode.set', { background: 'rouge' }], ['idle.set', {}]];
@@ -397,7 +411,7 @@ def idle(browser, url):
     page.clock.install()
     open_app(page, url)
     check("Veille : active par défaut, 10 minutes", page.evaluate("""async () => {
-      const i = await import('./releases/0.6.0/js/core/idle.js'); const c = i.idleConfig();
+      const i = await import('./releases/0.7.0/js/core/idle.js'); const c = i.idleConfig();
       return c.enabled && c.minutes === 10 && c.mode === 'clock'; }"""))
     go(page, "reglages/veille")
     page.get_by_label("Après").select_option("1")
@@ -423,7 +437,7 @@ def idle(browser, url):
     expect(page.locator(".mode")).to_be_visible()
     check("Veille : reprend une fois la fenêtre fermée", True)
     page.mouse.click(300, 300)
-    page.evaluate("""async () => { const i = await import('./releases/0.6.0/js/core/idle.js'); window.__stop = i.keepAwake(() => true); }""")
+    page.evaluate("""async () => { const i = await import('./releases/0.7.0/js/core/idle.js'); window.__stop = i.keepAwake(() => true); }""")
     page.clock.fast_forward("02:00")
     expect(page.locator(".mode")).to_have_count(0)
     check("Veille : jamais pendant un minuteur ou une recette (module déclaré)", True)
