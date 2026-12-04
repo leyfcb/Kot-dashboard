@@ -1,0 +1,19 @@
+/* Couleurs de départ (thème Bento). L'application les remplace selon le thème choisi. */
+:root {
+  --bg: #f2eee8;
+  --surface: #ffffff;
+  --soft: #e9e5f0;
+  --line: #d9d2e0;
+  --text: #2a2340;
+  --muted: #5a4d69;
+  --nav: #ffffff;
+  --accent: #2a2340;
+  --on-accent: #ffffff;
+  --ink: #2a2340;
+  --ok: #12683d;
+  --warn: #7a4e00;
+  --ko: #a81d35;
+  --warn-bg: #eae3d6;
+  --ko-bg: #f2dde1;
+  color-scheme: light;
+}
