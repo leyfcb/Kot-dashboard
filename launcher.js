@@ -71,6 +71,7 @@ function action(label, handler, secondary) {
 // Écran de secours : affiché si la version choisie ne démarre pas.
 function rescue(message, detail) {
   clearTimeout(bootTimer);
+  document.documentElement.classList.remove('kot-test');
   const old = document.getElementById('kot-rescue');
   if (old) old.remove();
   const box = el('div', 'kot-rescue');
@@ -170,6 +171,7 @@ async function boot() {
     if (!booted) rescue(`La version ${id} met trop de temps à démarrer.`);
   }, BOOT_TIMEOUT);
 
+  document.documentElement.classList.toggle('kot-test', Boolean(version.test));
   try {
     await loadCss(version);
     const app = await import(`./releases/${id}/js/app.js`);
