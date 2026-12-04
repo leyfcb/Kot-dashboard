@@ -29,7 +29,7 @@ THEMES = ("nuit", "ocean", "foret", "jour", "pastel")
 NEXT = ("0.2.1", "0.2.2", "0.2.3")  # fausses versions plus récentes que APP
 LANDSCAPE = {"width": 1024, "height": 748}
 PORTRAIT = {"width": 768, "height": 1004}
-ROUTES = ["accueil", "etudes", "agenda", "habitudes", "cuisine", "budget", "temps", "plus", "notes",
+ROUTES = ["accueil", "etudes", "agenda", "habitudes", "cuisine", "budget", "temps", "rubriques", "blocus", "taches", "extras", "plus", "notes",
           "ambiance", "musique", "reglages", "reglages/apparence", "reglages/donnees",
           "reglages/instantanes", "reglages/rubriques", "reglages/historique", "reglages/version",
           "reglages/confidentialite"]
@@ -114,7 +114,7 @@ def button(scope, name):
 
 
 def add_note(page, text):
-    page.locator("button.nav-add").click()
+    page.locator("button.bar-add, button.nav-add").click()
     page.locator(".modal textarea").fill(text)
     button(page.locator(".modal"), "Enregistrer").click()
     expect(page.locator(".modal")).to_have_count(0)
@@ -159,26 +159,27 @@ def confirm_import(page, mode, message):
 
 
 def navigation(page):
-    items = page.locator("a.nav-item")
-    labels = items.all_inner_texts()
-    check("Menu : huit rubriques", labels == ["Accueil", "Études", "Agenda", "Habitudes", "Cuisine",
-                                              "Budget", "Temps", "Plus"], str(labels))
-    for label, heading in (("Études", "Études"), ("Budget", "Budget"), ("Plus", "Plus"), ("Accueil", "Accueil")):
-        page.locator("a.nav-item", has_text=label).click()
-        title(page, heading)
-        current = page.locator('a.nav-item[aria-current="page"]').inner_text()
-        check(f"Menu : {label}", current == label)
-    go(page, "etudes")
+    expect(page.locator(".bar-home")).to_have_attribute("aria-current", "page")
+    check("Barre haute : plus de barre latérale", page.locator(".nav, .nav-item").count() == 0)
+    page.locator(".bar-sections").click()
+    title(page, "Toutes les rubriques")
+    check("Barre : écran Rubriques", page.locator(".bar-sections").get_attribute("aria-current") == "page"
+          and page.locator(".section").count() == 12)
+    page.locator('.section[data-section="studies"]').click()
+    title(page, "Études")
     expect(page.locator("main")).to_contain_text("Pas encore disponible")
-    expect(page.locator("main")).to_contain_text("J5")
     check("Rubrique future signalée comme non disponible", True)
-    go(page, "plus")
-    page.locator("a.row", has_text="Réglages").click()
+    page.locator("main a.back").click()
+    title(page, "Toutes les rubriques")
+    page.locator('.section[data-section="settings"]').click()
     title(page, "Réglages")
     page.locator("a.row", has_text="Apparence").click()
     title(page, "Apparence")
     page.get_by_role("link", name="Retour").click()
     title(page, "Réglages")
+    page.locator(".bar-home").click()
+    title(page, "Accueil")
+    check("Barre : retour à l'accueil", True)
     go(page, "nimporte")
     title(page, "Accueil")
     check("Adresse inconnue : accueil", True)
@@ -189,14 +190,14 @@ def note_cycle(page):
     add_note(page, "Première note")
     expect(page.locator(".excerpts")).to_contain_text("Première note")
     check("Note ajoutée et visible à l'accueil", notes(page) == ["Première note"])
-    page.locator("button.nav-add").click()
+    page.locator("button.bar-add").click()
     button(page.locator(".modal"), "Enregistrer").click()
     expect(page.locator(".modal .notice.ko")).to_contain_text("vide")
     page.locator(".modal textarea").fill("Brouillon à garder")
     button(page.locator(".modal"), "Fermer").click()
     page.reload()
     title(page, "Accueil")
-    page.locator("button.nav-add").click()
+    page.locator("button.bar-add").click()
     check("Brouillon retrouvé après rechargement",
           page.locator(".modal textarea").input_value() == "Brouillon à garder")
     page.locator(".modal textarea").fill("")
@@ -289,27 +290,32 @@ def themes(page):
 
 
 def modules(page):
+    card = page.locator('.section[data-section="budget"]')
     go(page, "reglages/rubriques")
     page.locator('[data-module="budget"] button').click()
-    expect(page.locator("a.nav-item", has_text="Budget")).to_have_count(0)
+    expect(page.locator('[data-module="budget"] button')).to_have_attribute("aria-checked", "false")
     page.reload()
-    title(page, "Rubriques du menu")
-    check("Rubrique masquée, conservé après rechargement", page.locator("a.nav-item").count() == 7)
+    title(page, "Rubriques affichées")
+    go(page, "rubriques")
+    expect(page.locator(".section")).to_have_count(11)
+    check("Rubrique masquée, conservé après rechargement", card.count() == 0)
     go(page, "budget")
     expect(page.locator("main")).to_contain_text("Rubrique masquée")
     go(page, "reglages/historique")
     page.locator(".entries li", has_text="Budget").get_by_role("button", name="Annuler").click()
-    expect(page.locator("a.nav-item", has_text="Budget")).to_have_count(1)
+    toast(page, "Changement annulé")
+    go(page, "rubriques")
+    expect(card).to_have_count(1)
     check("Rubrique rétablie depuis l'historique", True)
     go(page, "reglages/rubriques")
     page.locator('[data-module="notes"] button').click()
-    expect(page.locator("button.nav-add")).to_be_hidden()
+    expect(page.locator("button.bar-add")).to_be_hidden()
     go(page, "accueil")
     expect(page.locator("main h2", has_text="Notes rapides")).to_have_count(0)
     check("Notes masquées : bouton + et bloc retirés", len(notes(page)) == 1)
     go(page, "reglages/rubriques")
     page.locator('[data-module="notes"] button').click()
-    expect(page.locator("button.nav-add")).to_be_visible()
+    expect(page.locator("button.bar-add")).to_be_visible()
 
 
 def backups(page):
@@ -623,15 +629,13 @@ def layout(browser, url):
         page.wait_for_timeout(250)
         add_note(page, f"Message en {name}")
         toast_box = page.locator(".toast").bounding_box()
-        nav = page.locator("nav.nav").bounding_box()
-        clear = (toast_box["y"] + toast_box["height"] <= nav["y"] if name == "portrait"
-                 else toast_box["x"] >= nav["width"])
-        check(f"Message sans chevauchement du menu en {name}", clear, str(toast_box))
+        bar = page.locator(".bar").bounding_box()
+        clear = toast_box["y"] >= bar["y"] + bar["height"] and toast_box["y"] + toast_box["height"] <= size["height"]
+        check(f"Message sans chevauchement de la barre en {name}", clear, str(toast_box))
         page.screenshot(path=str(OUT / f"{name}-message.png"))
-        fits = nav["x"] == 0 and (nav["width"] == 96 if name == "paysage" else nav["width"] == size["width"])
-        check(f"Menu placé correctement en {name}", fits, str(nav))
-        hidden = page.evaluate("document.querySelector('nav.nav').scrollHeight - document.querySelector('nav.nav').clientHeight")
-        check(f"Menu entièrement visible en {name}", hidden <= 0, str(hidden))
+        check(f"Barre placée en haut, sur toute la largeur, en {name}", bar["x"] == 0 and bar["y"] == 0 and bar["width"] == size["width"], str(bar))
+        hidden = page.evaluate("(() => { const n = document.querySelector('.bar-inner'); return n.scrollWidth - n.clientWidth; })()")
+        check(f"Barre entièrement visible en {name}", hidden <= 0, str(hidden))
     page.set_viewport_size(LANDSCAPE)
     for theme in [t for t in THEMES if t != START_THEME[0].lower()]:
         go(page, "reglages/apparence")
@@ -640,7 +644,7 @@ def layout(browser, url):
         go(page, "accueil")
         page.wait_for_timeout(250)
         page.screenshot(path=str(OUT / f"theme-{theme}.png"))
-    page.locator("button.nav-add").click()
+    page.locator("button.bar-add").click()
     check("Nouvelle note : saisie prête dès le toucher",
           page.evaluate("document.activeElement.tagName") == "TEXTAREA")
     page.screenshot(path=str(OUT / "nouvelle-note.png"))

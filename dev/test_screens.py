@@ -1,4 +1,4 @@
-# Contrôle complémentaire 0.5.0 : écrans non couverts par les tests ciblés (S2).
+# Contrôle complémentaire 0.6.0 : écrans non couverts par les tests ciblés (S2).
 # Usage : python3 dev/test_screens.py <dossier_du_site> <dossier_captures>
 import functools, http.server, json, os, sys, threading
 from playwright.sync_api import sync_playwright
@@ -58,8 +58,8 @@ CONTRAST = """sel => { const el = document.querySelector(sel); if (!el) return n
 
 
 def ready(p):
-    p.wait_for_function("JSON.parse(localStorage.getItem('kot.launcher')||'{}').lastGood==='0.5.0' && !JSON.parse(localStorage.getItem('kot.launcher')).attempt", timeout=20000)
-    p.wait_for_selector('.nav-item')
+    p.wait_for_function("JSON.parse(localStorage.getItem('kot.launcher')||'{}').lastGood==='0.6.0' && !JSON.parse(localStorage.getItem('kot.launcher')).attempt", timeout=20000)
+    p.wait_for_selector('.bar')
     p.wait_for_timeout(500)
 
 
@@ -77,7 +77,7 @@ def pick(p, theme):
 
 def open_clock(p):
     go(p, '#/accueil', '.board .widget')
-    p.click('.nav-modes')
+    p.click('.bar-modes')
     p.wait_for_selector('.modal')
     p.locator('.modal button.row', has_text='Horloge').click()
     p.wait_for_selector('.mode .mode-weather .icon', timeout=10000)
@@ -104,7 +104,7 @@ with sync_playwright() as pw:
             p.wait_for_timeout(3500)
             tag = f'{theme}-{way}'
             go(p, '#/accueil', '.board .widget')
-            p.click('.nav-modes')
+            p.click('.bar-modes')
             p.wait_for_selector('.modal')
             p.wait_for_timeout(250)
             p.screenshot(path=f'{SHOTS}/{tag}-menu-modes.png')
@@ -141,14 +141,14 @@ with sync_playwright() as pw:
             p.screenshot(path=f'{SHOTS}/{tag}-personnaliser.png', full_page=True)
             p.reload()
             ready(p)
-            p.click('.nav-add')
+            p.click('.bar-add')
             p.wait_for_selector('.modal')
             p.wait_for_timeout(250)
             p.screenshot(path=f'{SHOTS}/{tag}-note.png')
             p.keyboard.press('Escape')
             p.reload()
             ready(p)
-            for path in ('agenda', 'plus', 'notes', 'reglages/donnees', 'reglages/instantanes', 'reglages/rubriques',
+            for path in ('agenda', 'rubriques', 'blocus', 'notes', 'reglages/donnees', 'reglages/instantanes', 'reglages/rubriques',
                          'reglages/historique', 'reglages/version', 'reglages/meteo', 'reglages/confidentialite', 'reglages/graphiques', 'reglages/apparence'):
                 go(p, f'#/{path}', '.page-head')
                 p.screenshot(path=f'{SHOTS}/{tag}-{path.replace("/", "-")}.png', full_page=True)

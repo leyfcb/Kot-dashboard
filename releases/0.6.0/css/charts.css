@@ -1,0 +1,37 @@
+/* Graphiques de progression (js/ui/charts.js). La couleur vient de --tone, lui-même pris dans le thème. */
+.ring, .meter, .split { --tone: var(--chart); min-width: 0; }
+[data-tone="main"], [data-tone="planned"] { --tone: var(--chart); }
+[data-tone="ok"] { --tone: var(--fill-ok); }
+[data-tone="warn"] { --tone: var(--fill-warn); }
+[data-tone="ko"] { --tone: var(--fill-ko); }
+[data-tone="idle"] { --tone: var(--fill-idle); }
+.ring small, .meter small, .split small { display: block; font-size: 13px; font-weight: 600; }
+
+.rings { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-around; gap: 14px; }
+.ring { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 112px; font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; }
+.ring-s { width: 92px; font-size: 12px; }
+.ring-l { width: 168px; font-size: 16px; }
+.ring-art { flex: none; width: 84px; height: 84px; }
+.ring-s .ring-art { width: 64px; height: 64px; }
+.ring-l .ring-art { width: 132px; height: 132px; }
+.ring-label { max-width: 100%; word-break: break-word; }
+.ring-track, .ring-arc { fill: none; stroke-width: 7; }
+.ring-track { stroke: var(--soft); }
+.ring-arc { stroke: var(--tone); stroke-linecap: round; }
+.ring-count { fill: var(--text); font-weight: 800; }
+
+.meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 700; }
+.meter-label { min-width: 0; word-break: break-word; }
+.meter-value { flex: none; font-variant-numeric: tabular-nums; }
+.meter-track, .split-bar { display: flex; height: 14px; margin-top: 6px; overflow: hidden; border-radius: 7px; background: var(--soft); }
+.meter-fill { flex: none; min-width: 8px; border-radius: 0 7px 7px 0; background: var(--tone); }
+.meter small, .split small { margin-top: 6px; }
+
+.split-bar { gap: 2px; }
+.split-part { flex-basis: 0; min-width: 4px; background: var(--tone); }
+.split-rest { flex-basis: 0; min-width: 0; }
+.split-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 0; padding: 0; font-size: 14px; list-style: none; }
+.split-legend li { display: flex; align-items: center; gap: 6px; }
+.split-key { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--tone); }
+/* « Prévu » : même couleur, hachurée. */
+.split-part[data-tone="planned"], .split-key[data-tone="planned"] { background: repeating-linear-gradient(135deg, var(--tone) 0, var(--tone) 3px, transparent 3px, transparent 6px); }

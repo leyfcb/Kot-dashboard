@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests ciblés des graphiques de progression (releases/0.5.0/js/ui/charts.js).
+"""Tests ciblés des graphiques de progression (releases/0.6.0/js/ui/charts.js).
 
 Les graphiques sont ajoutés par le test dans l'application réelle (données d'exemple), CSP active.
 Limite : Chromium, pas Safari 15.
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" if (ROOT / "site").is_dir() else ROOT
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 OUT.mkdir(parents=True, exist_ok=True)
-APP = "0.5.0"
+APP = "0.6.0"
 THEMES = ("bento", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
 results, errors = [], []
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout de la version 0.5.0 (Chromium, tailles de l'iPad mini 4).
+"""Tests de bout en bout de la version 0.6.0 (Chromium, tailles de l'iPad mini 4).
 
 Reprend les scénarios de la 0.2.0 (test_j1.py, version remplacée) et ajoute le tableau de bord,
 la météo (réponses SIMULÉES, au format décrit par la documentation d'Open-Meteo), la veille
@@ -14,12 +14,12 @@ import test_j1 as base
 from test_j1 import (LANDSCAPE, PORTRAIT, OUT, button, check, css, expect, go, notes, open_app, rows,
                      sync_playwright, title, toast)
 
-APP = "0.5.0"
+APP = "0.6.0"
 OLD = base.OLD
 base.APP = APP
 base.START_THEME = ("Bento", "#f2eee8")
 base.THEMES = ("bento", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
-base.NEXT = ("0.5.1", "0.5.2", "0.5.3")
+base.NEXT = ("0.6.1", "0.6.2", "0.6.3")
 base.ROUTES = base.ROUTES + ["reglages/meteo", "reglages/veille", "reglages/graphiques"]
 
 GEOCODING = {"results": [
@@ -91,7 +91,7 @@ def dashboard_default(page):
     expect(page.locator('.widget[data-widget="weather"]')).to_contain_text("Choisis une ville")
     check("Météo sans ville : aucune requête réseau", weather["requests"] == [], str(weather["requests"]))
     soon = page.locator(".shortcut.soon").count()
-    check("Raccourcis : rubriques futures en pointillés", soon == 8 and page.locator(".shortcut:not(.soon)").count() == 2, str(soon))
+    check("Raccourcis : rubriques futures en pointillés", soon == 11 and page.locator(".shortcut:not(.soon)").count() == 2, str(soon))
 
 
 def city_and_weather(page):
@@ -132,7 +132,7 @@ def weather_failures(page):
     weather["mode"] = "ok"
     # Réponses inattendues : refusées sans casser
     out = page.evaluate("""async () => {
-      const w = await import('./releases/0.5.0/js/data/weather.js');
+      const w = await import('./releases/0.6.0/js/data/weather.js');
       const bad = [null, {}, { current: {}, daily: {} }, { current: { temperature_2m: 'x' }, daily: { time: [] } }];
       const refused = bad.map((json) => { try { w.parseForecast(json); return false; } catch (e) { return e.message; } });
       const ok = w.parseForecast({ current: { temperature_2m: 3.5 }, daily: { time: ['2026-12-01'] } });
@@ -161,8 +161,8 @@ def weather_failures(page):
     # Une ville sans relevé ni réseau : message d'erreur et bouton Réessayer
     weather["mode"] = "down"
     page.evaluate("""async () => {
-      const { data } = await import('./releases/0.5.0/js/data/db.js');
-      const { local } = await import('./releases/0.5.0/js/data/db.js');
+      const { data } = await import('./releases/0.6.0/js/data/db.js');
+      const { local } = await import('./releases/0.6.0/js/data/db.js');
       await new Promise((r) => { const q = indexedDB.open('kot-snapshots'); q.onsuccess = () => { const t = q.result.transaction('meta', 'readwrite'); t.objectStore('meta').delete('weather'); t.oncomplete = () => { q.result.close(); r(); }; }; });
     }""")
     page.reload()
@@ -260,7 +260,7 @@ def orientations(browser, url):
 
 def layout_rules(page):
     out = page.evaluate("""async () => {
-      const l = await import('./releases/0.5.0/js/modules/dashboard/layout.js');
+      const l = await import('./releases/0.6.0/js/modules/dashboard/layout.js');
       const saved = { widgets: [{ id: 'weather', size: 'L', hidden: true }, { id: 'futur', size: 'S', hidden: false },
         { id: 'weather', size: 'S' }, { id: 'clock', size: 'XL' }, null, { size: 'M' }] };
       const list = l.layoutFor('landscape', saved);
@@ -274,7 +274,7 @@ def layout_rules(page):
     check("Déplacement avant un bloc", out["placed"][:3] == ["shortcuts", "weather", "futur"] and out["same"], str(out["placed"]))
     # Une action refuse les valeurs inconnues
     refused = page.evaluate("""async () => {
-      const a = await import('./releases/0.5.0/js/core/actions.js');
+      const a = await import('./releases/0.6.0/js/core/actions.js');
       const tries = [['dashboard.resize', { orientation: 'landscape', id: 'clock', size: 'XL' }], ['dashboard.move', { orientation: 'plafond', id: 'clock', target: 'weather', side: 'before' }],
         ['dashboard.setHidden', { orientation: 'landscape', id: 'inconnu', hidden: true }], ['weather.setPlace', { place: { name: 'X', latitude: 999, longitude: 0 } }],
         ['idle.set', { minutes: 7 }], ['clockMode.set', { background: 'rouge' }], ['idle.set', {}]];
@@ -286,7 +286,7 @@ def layout_rules(page):
 
 
 def open_clock(page):
-    page.locator("button.nav-modes").click()
+    page.locator("button.bar-modes").click()
     expect(page.locator(".modal")).to_contain_text("Modes")
     return page.locator(".modal button.row", has_text="Horloge")
 
@@ -381,7 +381,7 @@ def drift_and_dim(browser, url):
     context, page = new_page(browser)
     page.clock.install()
     open_app(page, url)
-    page.locator("button.nav-modes").click()
+    page.locator("button.bar-modes").click()
     page.locator(".modal button.row", has_text="Horloge").click()
     before = page.locator(".mode-content").evaluate("e => e.style.transform")
     page.clock.fast_forward("01:00")
@@ -397,7 +397,7 @@ def idle(browser, url):
     page.clock.install()
     open_app(page, url)
     check("Veille : active par défaut, 10 minutes", page.evaluate("""async () => {
-      const i = await import('./releases/0.5.0/js/core/idle.js'); const c = i.idleConfig();
+      const i = await import('./releases/0.6.0/js/core/idle.js'); const c = i.idleConfig();
       return c.enabled && c.minutes === 10 && c.mode === 'clock'; }"""))
     go(page, "reglages/veille")
     page.get_by_label("Après").select_option("1")
@@ -414,7 +414,7 @@ def idle(browser, url):
     page.mouse.click(300, 300)
     expect(page.locator(".mode")).to_have_count(0)
     check("Veille : un toucher ramène au tableau de bord", page.evaluate("location.hash") == "#/accueil")
-    page.locator("button.nav-add").click()
+    page.locator("button.bar-add").click()
     page.clock.fast_forward("02:00")
     expect(page.locator(".mode")).to_have_count(0)
     check("Veille : jamais pendant qu'une fenêtre est ouverte", page.locator(".modal").count() == 1)
@@ -423,7 +423,7 @@ def idle(browser, url):
     expect(page.locator(".mode")).to_be_visible()
     check("Veille : reprend une fois la fenêtre fermée", True)
     page.mouse.click(300, 300)
-    page.evaluate("""async () => { const i = await import('./releases/0.5.0/js/core/idle.js'); window.__stop = i.keepAwake(() => true); }""")
+    page.evaluate("""async () => { const i = await import('./releases/0.6.0/js/core/idle.js'); window.__stop = i.keepAwake(() => true); }""")
     page.clock.fast_forward("02:00")
     expect(page.locator(".mode")).to_have_count(0)
     check("Veille : jamais pendant un minuteur ou une recette (module déclaré)", True)
