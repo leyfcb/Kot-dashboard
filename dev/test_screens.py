@@ -58,7 +58,7 @@ CONTRAST = """sel => { const el = document.querySelector(sel); if (!el) return n
 
 
 def ready(p):
-    p.wait_for_function("JSON.parse(localStorage.getItem('kot.launcher')||'{}').lastGood==='0.9.1' && !JSON.parse(localStorage.getItem('kot.launcher')).attempt", timeout=20000)
+    p.wait_for_function("JSON.parse(localStorage.getItem('kot.launcher')||'{}').lastGood==='0.10.0' && !JSON.parse(localStorage.getItem('kot.launcher')).attempt", timeout=20000)
     p.wait_for_selector('.bar')
     p.wait_for_timeout(500)
 

@@ -334,7 +334,7 @@ def backups(page):
     check("Sauvegarde confirmée et datée", True)
     dump = json.loads(first.read_text(encoding="utf-8"))
     check("Fichier : contenu complet sans secrets",
-          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["calendars", "chapters", "evals", "events", "habits", "journal", "notes", "periods", "reminders", "sessions", "settings", "subjects", "tasks", "works"],
+          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["blocus", "calendars", "chapters", "evals", "events", "habits", "journal", "notes", "periods", "reminders", "sessions", "settings", "studyblocks", "subjects", "tasks", "works"],
           str(sorted(dump["stores"])))
 
     refused(page, "pas du json", "illisible", "fichier illisible")
@@ -633,7 +633,13 @@ def layout(browser, url):
         clear = toast_box["y"] >= bar["y"] + bar["height"] and toast_box["y"] + toast_box["height"] <= size["height"]
         check(f"Message sans chevauchement de la barre en {name}", clear, str(toast_box))
         page.screenshot(path=str(OUT / f"{name}-message.png"))
-        check(f"Barre placée en haut, sur toute la largeur, en {name}", bar["x"] == 0 and bar["y"] == 0 and bar["width"] == size["width"], str(bar))
+        # Depuis la 0.10.0 : barre de raccourcis à gauche en paysage (84 points), en bas en portrait.
+        rail = page.locator(".rail").bounding_box() if page.locator(".rail").count() else None
+        left = 84 if rail and rail["height"] > rail["width"] else 0
+        check(f"Barre placée en haut, sur toute la largeur restante, en {name}", bar["x"] == left and bar["y"] == 0 and bar["width"] == size["width"] - left, str(bar))
+        if rail:
+            check(f"Raccourcis : {'à gauche' if left else 'en bas'} en {name}, sans chevaucher le message",
+                  (rail["x"] == 0 and rail["height"] == size["height"]) if left else (rail["y"] + rail["height"] == size["height"] and toast_box["y"] + toast_box["height"] <= rail["y"]), str(rail))
         hidden = page.evaluate("(() => { const n = document.querySelector('.bar-inner'); return n.scrollWidth - n.clientWidth; })()")
         check(f"Barre entièrement visible en {name}", hidden <= 0, str(hidden))
     page.set_viewport_size(LANDSCAPE)
