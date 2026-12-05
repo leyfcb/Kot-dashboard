@@ -13,7 +13,7 @@ import sys
 import test_j1 as base
 from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go, notes, rows, sync_playwright
 
-APP = "0.8.0"
+APP = "0.9.0"
 OLD = base.OLD
 # Jeudi au milieu de la matinée : heures passées et à venir, jours avant et après dans la semaine.
 NOW = datetime.datetime(2026, 12, 10, 10, 0)
@@ -107,7 +107,7 @@ def agenda_basics(browser, url):
     context, page = new_page(browser)
     page.goto(url)
     expect(page.locator(".board")).to_be_visible(timeout=20000)
-    heads = [page.locator(".widget").nth(i).get_attribute("data-widget") for i in range(4)]
+    heads = [page.locator(".widget").nth(i).get_attribute("data-widget") for i in range(5)]
     check("Accueil neuf : « À ne pas oublier » en tête, tuile « Aujourd'hui » présente",
           heads[0] == "reminders" and "agenda" in heads, str(heads))
     expect(page.locator('.widget[data-widget="agenda"]')).to_contain_text("Rien de prévu")
@@ -227,7 +227,7 @@ def agenda_basics(browser, url):
     expect(modal(page)).to_contain_text("4 éléments dans un seul fichier")
     button(modal(page), "Fermer").click()
     ics = page.evaluate("""async () => {
-      const m = await import(new URL('releases/0.8.0/js/modules/agenda/ics.js', location.href).href);
+      const m = await import(new URL('releases/0.9.0/js/modules/agenda/ics.js', location.href).href);
       return m.calendarText([
         { id: 'a', title: 'Cours ; salle, 2', date: '2026-12-10', start: '08:00', end: '09:30', allDay: false, repeat: 'weekly', until: '2026-12-31', alert: '15', note: 'Ligne 1\\nLigne 2' },
         { id: 'b', title: 'Très long intitulé accentué éééééééééééééééééééééééééééééééééééééééééééééé', date: '2026-12-31', allDay: true, repeat: 'none', alert: '1440', note: '' },
@@ -358,7 +358,7 @@ def portrait_and_themes(browser, url):
     check("Accueil portrait : rien ne dépasse en largeur", wide() <= 0, str(wide()))
     # Contraste du texte blanc sur les deux couleurs de chaque dégradé, reflet compris dans les coins.
     stops = page.evaluate("""async () => {
-      const m = await import(new URL('releases/0.8.0/js/core/theme.js', location.href).href);
+      const m = await import(new URL('releases/0.9.0/js/core/theme.js', location.href).href);
       return Object.entries(m.THEMES['bento-nuit'].tiles).map(([id, v]) => [id, v.match(/#[0-9a-f]{6}/g).map((c) => m.contrast(c, '#ffffff'))]);
     }""")
     low = [(i, r) for i, r in stops if min(r) < 4.5]

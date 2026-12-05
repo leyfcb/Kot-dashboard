@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout de la 0.8.0 : import de calendrier, tâches, habitudes, date de fin d'une série.
+"""Tests de bout en bout écrits pour la 0.8.0 (import de calendrier, tâches, habitudes), appliqués à la version recommandée.
 
 Chromium, pas Safari 15 : la validation finale se fait sur l'iPad.
 Usage : python3 dev/test_080.py <dossier_captures> <copie_du_site_en_0.7.0>
@@ -13,7 +13,7 @@ import test_j1 as base
 import test_agenda as ag
 from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go, rows, sync_playwright
 
-APP = "0.8.0"
+APP = "0.9.0"
 ICS = """BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Essai//FR

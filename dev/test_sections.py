@@ -18,7 +18,7 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 OUT.mkdir(parents=True, exist_ok=True)
 THEMES = ("bento", "bento-nuit", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
 ORDER = ["studies", "exams", "agenda", "tasks", "habits", "kitchen", "budget", "time", "notes", "modes", "extras", "settings"]
-READY = {"agenda": "Disponible", "tasks": "Disponible", "habits": "Disponible", "notes": "Disponible", "modes": "Horloge disponible", "settings": "Disponible"}
+READY = {"studies": "Disponible", "agenda": "Disponible", "tasks": "Disponible", "habits": "Disponible", "notes": "Disponible", "modes": "Horloge disponible", "settings": "Disponible"}
 results, errors = [], []
 
 

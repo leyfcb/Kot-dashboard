@@ -165,8 +165,8 @@ def navigation(page):
     title(page, "Toutes les rubriques")
     check("Barre : écran Rubriques", page.locator(".bar-sections").get_attribute("aria-current") == "page"
           and page.locator(".section").count() == 12)
-    page.locator('.section[data-section="studies"]').click()
-    title(page, "Études")
+    page.locator('.section[data-section="budget"]').click()
+    title(page, "Budget")
     expect(page.locator("main")).to_contain_text("Pas encore disponible")
     check("Rubrique future signalée comme non disponible", True)
     page.locator("main a.back").click()
@@ -334,7 +334,7 @@ def backups(page):
     check("Sauvegarde confirmée et datée", True)
     dump = json.loads(first.read_text(encoding="utf-8"))
     check("Fichier : contenu complet sans secrets",
-          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["calendars", "events", "habits", "journal", "notes", "reminders", "settings", "tasks"],
+          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["calendars", "chapters", "evals", "events", "habits", "journal", "notes", "periods", "reminders", "sessions", "settings", "subjects", "tasks", "works"],
           str(sorted(dump["stores"])))
 
     refused(page, "pas du json", "illisible", "fichier illisible")
