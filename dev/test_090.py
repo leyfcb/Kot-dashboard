@@ -14,7 +14,7 @@ import test_agenda as ag
 import test_080 as t8
 from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go
 
-APP = "0.9.0"
+APP = "0.9.1"
 day = ag.day
 stored = ag.stored
 
@@ -78,9 +78,10 @@ def subject_flow(browser, url):
 
     # Séances : passées, futures ; une case par étape.
     add_session(page, day(-7), "08:30", "10:30", "Chapitre 1", activity=cm["id"])
-    add_session(page, day(-2), "08:30", "10:30", "Chapitre 2", activity=cm["id"])
+    add_session(page, day(-9), "08:30", "10:30", "Chapitre 2", activity=cm["id"])
+    add_session(page, day(-2), "08:30", "10:30", "Chapitre 2 bis", activity=cm["id"])
     add_session(page, day(5), "08:30", "10:30", "Chapitre 3", activity=cm["id"])
-    check("Séances : trois enregistrées", len(stored(page, "sessions")) == 3)
+    check("Séances : quatre enregistrées", len(stored(page, "sessions")) == 4)
     first = one(page, "sessions", title="Chapitre 1")
     row = page.locator(f'[data-session="{first["id"]}"]')
     for label in ("Assisté", "Notes prises", "Mises au propre", "Intégrées à la synthèse"):
@@ -88,12 +89,26 @@ def subject_flow(browser, url):
         wait(page, 250)
     check("Séance : toutes les étapes cochées = à jour", "À jour" in page.locator(f'[data-session="{first["id"]}"]').inner_text())
     second = one(page, "sessions", title="Chapitre 2")
-    check("Séance passée sans case : à rattraper", "À rattraper" in page.locator(f'[data-session="{second["id"]}"]').inner_text())
+    bis = one(page, "sessions", title="Chapitre 2 bis")
+    text = page.locator(f'[data-session="{bis["id"]}"]').inner_text()
+    check("Séance d'il y a 2 jours, rien coché : pas en retard, « à terminer d'ici » (délai de 7 jours)", "À terminer d'ici" in text, text)
+    check("Séance passée sans case, délai dépassé : à rattraper", "À rattraper" in page.locator(f'[data-session="{second["id"]}"]').inner_text())
     page.locator(f'[data-session="{second["id"]}"]').get_by_role("button", name="Assisté").click()
     wait(page)
     check("Séance assistée mais pas mise à jour : à mettre à jour", "À mettre à jour" in page.locator(f'[data-session="{second["id"]}"]').inner_text())
     head = page.locator(f'.activity[data-activity="{cm["id"]}"] h2').inner_text()
-    check("Compte réel du cours magistral : 1/2 (le futur ne compte pas)", "1/2" in head, head)
+    check("Compte réel du cours magistral : 1/2 (le futur et le délai en cours ne comptent pas)", "1/2" in head, head)
+    # Délai réglable par activité : 1 jour pour les cours magistraux.
+    button(page.locator(".page-head"), "Modifier").click()
+    modal(page).locator('input[aria-label="Délai de Cours magistraux"]').fill("1")
+    button(modal(page), "Enregistrer").click()
+    wait(page, 500)
+    check("Délai réglé à 1 jour : la séance d'il y a 2 jours devient à rattraper", "À rattraper" in page.locator(f'[data-session="{bis["id"]}"]').inner_text()
+          and one(page, "subjects", name="Physiologie végétale")["activities"][0]["grace"] == 1)
+    button(page.locator(".page-head"), "Modifier").click()
+    modal(page).locator('input[aria-label="Délai de Cours magistraux"]').fill("7")
+    button(modal(page), "Enregistrer").click()
+    wait(page, 500)
 
     # Chapitres : arbre, états, objectif.
     button(page.locator(".activity.kind-chapters"), "Ajouter un chapitre").click()
@@ -187,7 +202,7 @@ def subject_flow(browser, url):
     go(page, "reglages/donnees")
     wait(page)
     text = page.locator("main").inner_text()
-    check("Sauvegarde : matières, séances, chapitres comptés", all(x in text for x in ("1 matière", "3 séances", "3 chapitres")), text[:400])
+    check("Sauvegarde : matières, séances, chapitres comptés", all(x in text for x in ("1 matière", "4 séances", "3 chapitres")), text[:400])
     context.close()
 
 
@@ -338,7 +353,27 @@ def upgrade(browser, url=None):
     server.shutdown()
 
 
-STEPS = [subject_flow, periods_flow, from_calendar, tolerant_import, nuit, upgrade]
+def exam_delay(browser, url):
+    """Examens : « à surveiller » 7 jours avant (choix du 05/12)."""
+    context, page = ag.new_page(browser)
+    base.open_app(page, url)
+    add_subject(page, "Géologie", "LGEO1000")
+    for offset in (6, 10):
+        button(page.locator(".activity.kind-evals"), "Ajouter une évaluation").click()
+        box = modal(page)
+        box.get_by_role("button", name="Examen", exact=True).click()
+        box.locator('input[aria-label="Titre"]').fill(f"Examen J+{offset}")
+        box.locator('input[aria-label="Date"]').fill(day(offset))
+        button(box, "Enregistrer").click()
+        wait(page)
+    go(page, "etudes")
+    wait(page, 500)
+    watch = page.locator(".study-watch").inner_text()
+    check("Examens : visibles 7 jours avant, pas 10", "Examen J+6" in watch and "Examen J+10" not in watch, watch[:300])
+    context.close()
+
+
+STEPS = [subject_flow, periods_flow, from_calendar, tolerant_import, exam_delay, nuit, upgrade]
 
 
 def main():
