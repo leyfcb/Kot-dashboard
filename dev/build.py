@@ -18,7 +18,7 @@ RELEASES = SITE / "releases"
 # Versions déjà publiées : leurs dossiers ne changent JAMAIS (décision D22).
 # Après publication d'une version, l'ajouter ici avec l'empreinte de ses fichiers.
 PUBLISHED = Path(__file__).resolve().parent / "published.json"
-RECOMMENDED = "0.10.0"
+RECOMMENDED = "0.11.0"
 
 # numéro, nom, date, marque (None = version de l'application), styles dans l'ordre
 ENTRIES = [
@@ -54,6 +54,9 @@ ENTRIES = [
     ("0.10.0", "Blocus : planning des sessions d'étude, frise des examens, avancement, bilan", "2026-12-05", None,
      ["css/tokens.css", "css/base.css", "css/layout.css", "css/components.css", "css/dashboard.css", "css/charts.css",
       "css/sections.css", "css/agenda.css", "css/tasks.css", "css/studies.css", "css/blocus.css", "css/modes.css"]),
+    ("0.11.0", "Temps : chrono, Pomodoro, minuteur, temps par matière, objectifs ; mode Étude", "2026-12-05", None,
+     ["css/tokens.css", "css/base.css", "css/layout.css", "css/components.css", "css/dashboard.css", "css/charts.css",
+      "css/sections.css", "css/agenda.css", "css/tasks.css", "css/studies.css", "css/blocus.css", "css/time.css", "css/modes.css"]),
 ]
 
 

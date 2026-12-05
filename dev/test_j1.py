@@ -334,7 +334,7 @@ def backups(page):
     check("Sauvegarde confirmée et datée", True)
     dump = json.loads(first.read_text(encoding="utf-8"))
     check("Fichier : contenu complet sans secrets",
-          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["blocus", "calendars", "chapters", "evals", "events", "habits", "journal", "notes", "periods", "reminders", "sessions", "settings", "studyblocks", "subjects", "tasks", "works"],
+          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["blocus", "calendars", "chapters", "evals", "events", "habits", "journal", "notes", "periods", "reminders", "sessions", "settings", "studyblocks", "subjects", "tasks", "timelogs", "works"],
           str(sorted(dump["stores"])))
 
     refused(page, "pas du json", "illisible", "fichier illisible")

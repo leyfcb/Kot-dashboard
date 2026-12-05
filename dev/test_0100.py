@@ -14,7 +14,7 @@ import test_agenda as ag
 from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go
 from test_090 import modal, wait, one, add_subject
 
-APP = "0.10.0"
+APP = "0.11.0"
 day = ag.day
 stored = ag.stored
 
@@ -134,7 +134,7 @@ def blocus_flow(browser, url):
 
     page.locator(f'.bl-day[data-day="{day(-1)}"]').click()
     wait(page)
-    page.locator(".bl-block .step").first.click()
+    page.locator('.bl-block button[aria-label$=" faite"]').first.click()
     wait(page, 500)
     done = [x for x in stored(page, "studyblocks") if x["done"]]
     check("« Fait » coche la session d'étude", len(done) == 1 and done[0]["date"] == day(-1))
