@@ -1,0 +1,52 @@
+/* Structure : une barre en haut de chaque page, puis la page (paysage 1024 × 768, portrait 768 × 1024). */
+.bar { position: -webkit-sticky; position: sticky; top: 0; z-index: 7; background: var(--bg); }
+.bar-inner { display: flex; align-items: center; gap: 10px; max-width: 1000px; margin: 0 auto; padding: 8px 20px; }
+.bar-titles { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.bar-titles strong { font-size: 22px; font-weight: 800; line-height: 1.15; }
+.bar-date { overflow: hidden; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.bar-round, .bar-pill { display: flex; flex: none; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; text-decoration: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.bar-round { width: 48px; height: 48px; padding: 0; border-radius: 24px; }
+.bar-round .icon { width: 26px; height: 26px; }
+.bar-pill { gap: 8px; min-width: 48px; height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; font-weight: 700; }
+.bar-pill .icon { width: 22px; height: 22px; }
+.bar-weather small { font-weight: 600; }
+.bar-add { border: 0; background: var(--add, var(--accent)); color: var(--on-add, var(--on-accent)); }
+.bar-add .icon { width: 30px; height: 30px; }
+.bar-round[aria-current], .bar-pill[aria-current] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.bar-round:active, .bar-pill:active { opacity: .7; }
+:root[data-look] .bar-home:not([aria-current]), :root[data-look] .bar-pill:not([aria-current]) { border-color: transparent; }
+
+.page { max-width: 1000px; margin: 0 auto; padding: 6px 20px 40px; }
+.page-head { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 14px; }
+.page-head .titles { flex: 1; min-width: 0; }
+.back { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--soft); color: var(--text); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack:not(:empty) + .stack, .grid + .stack:not(:empty) { margin-top: 18px; }
+.stack > .btn { align-self: flex-start; }
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.list.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.list + .hint { margin-top: 14px; }
+
+/* Éléments du lanceur : lisibles avec tous les thèmes. */
+.kot-update { border-color: var(--accent); background: var(--surface); color: var(--text); }
+.kot-update .kot-btn, .kot-rescue .kot-btn { background: var(--accent); color: var(--on-accent); }
+.kot-update .kot-btn.secondary, .kot-rescue .kot-btn.secondary { background: var(--soft); color: var(--text); }
+.kot-rescue pre { background: var(--soft); }
+.kot-rescue .kot-note { color: var(--muted); }
+
+@media (max-width: 700px) {
+  .grid, .list.two { grid-template-columns: minmax(0, 1fr); }
+  .bar-inner { gap: 6px; padding: 8px 12px; }
+  .bar-pill { padding: 0 12px; }
+  .bar-modes span, .bar-sections span { display: none; }
+}
+@media (max-width: 560px) {
+  .page { padding: 6px 12px 40px; }
+  .page-head { flex-wrap: wrap; }
+}
+/* Écran partagé très étroit : la date et la météo laissent la place aux boutons. */
+@media (max-width: 460px) {
+  .bar-weather, .bar-date { display: none !important; }
+  .bar-titles strong { font-size: 18px; }
+}
