@@ -14,7 +14,7 @@ import test_agenda as ag
 import test_080 as t8
 from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go
 
-APP = "0.14.0"
+APP = "0.14.1"
 day = ag.day
 stored = ag.stored
 
@@ -69,7 +69,7 @@ def subject_flow(browser, url):
     go(page, "etudes")
     wait(page)
     check("Études : page d'accueil des études sans matière", "Commence par tes matières" in page.locator("main").inner_text())
-    s = add_subject(page, "Physiologie végétale", "LBIO1240", extra=("Travaux pratiques",))
+    s = add_subject(page, "Physiologie végétale", "ESSA1240", extra=("Travaux pratiques",))
     kinds = [a["kind"] for a in s["activities"]] if s else []
     check("Matière : activités choisies (CM, synthèse, travaux, évaluations, TP)",
           s and kinds == ["sessions", "chapters", "works", "evals", "sessions"], str(kinds))

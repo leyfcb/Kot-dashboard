@@ -1,14 +1,14 @@
 // Service Worker : fonctionnement hors connexion.
 // Fichiers du socle : réseau d'abord. Dossiers de version (immuables) : cache d'abord.
 // Il ne gère que le code : il ne touche jamais à IndexedDB.
-const CORE_CACHE = 'kot-core-4';
+const CORE_CACHE = 'kot-core-5';
 const CORE = [
   './', 'index.html', 'launcher.js', 'launcher.css', 'recovery.html', 'recovery.js',
   'manifest.webmanifest', 'versions.json',
   'assets/icons/icon-152.png', 'assets/icons/icon-167.png', 'assets/icons/icon-180.png',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
 ];
-const NETWORK_TIMEOUT = 4000;
+const NETWORK_TIMEOUT = 2500;
 
 const fresh = (url) => new Request(url, { cache: 'reload' });
 
@@ -30,14 +30,15 @@ async function activate() {
   await self.clients.claim();
 }
 
+// Un seul cache, adresse exacte : sur Safari, chercher dans tous les caches en ignorant
+// la fin de l'adresse est très lent (une recherche par fichier, des centaines au démarrage).
 async function releaseFirst(request, id) {
-  const cached = await caches.match(request, { ignoreSearch: true });
+  const cache = await caches.open(`kot-release-${id}`);
+  const url = request.url.split('?')[0].split('#')[0];
+  const cached = await cache.match(url);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.status === 200) {
-    const cache = await caches.open(`kot-release-${id}`);
-    await cache.put(request, response.clone());
-  }
+  if (response.status === 200) await cache.put(url, response.clone());
   return response;
 }
 

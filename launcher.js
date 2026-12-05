@@ -1,7 +1,13 @@
 // Lanceur KOT : socle stable. Choisit la version, surveille son démarrage,
 // permet de revenir en arrière. Ne touche JAMAIS aux données personnelles.
 const KEY = 'kot.launcher';
+const MANIFEST_KEY = 'kot.manifest';
+const TIMINGS_KEY = 'kot.timings';
+// Au-delà, on démarre avec la dernière liste des versions connue (la nouvelle arrive ensuite).
+const MANIFEST_WAIT = 2000;
 const BOOT_TIMEOUT = 12000;
+const started = Date.now();
+const since = () => Math.round(performance.now());
 const MAX_TRIES = 2;
 const root = document.getElementById('app');
 
@@ -129,12 +135,34 @@ function offerUpdate(current) {
   document.body.append(bar);
 }
 
+// Durées du démarrage, montrées dans Réglages > Version (pour comprendre une lenteur sur l'iPad).
+const timings = { at: started };
+function mark(name) { timings[name] = since(); }
+function saveTimings() {
+  try { localStorage.setItem(TIMINGS_KEY, JSON.stringify(timings)); } catch (e) { /* mesure non essentielle */ }
+}
+
+// Les versions installées s'accumulent dans le cache : on garde la version utilisée,
+// la précédente (retour hors connexion) et la recommandée. Les autres se retéléchargent au besoin.
+function tidyCaches(keep) {
+  if (!('caches' in window)) return;
+  caches.keys().then((names) => Promise.all(names
+    .filter((n) => n.startsWith('kot-release-') && !keep.includes(n.slice('kot-release-'.length)))
+    .map((n) => caches.delete(n))))
+    .catch(() => {});
+}
+
 function confirmBoot(id) {
   booted = true;
   clearTimeout(bootTimer);
+  mark('ready');
+  timings.version = id;
+  saveTimings();
   const box = document.getElementById('kot-rescue');
   if (box) box.remove();
   const state = readState();
+  const previous = state.lastGood;
+  setTimeout(() => tidyCaches([id, previous, manifest.recommended].filter(Boolean)), 20000);
   state.lastGood = id;
   state.selected = id;
   delete state.attempt;
@@ -146,14 +174,36 @@ async function boot() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service Worker :', e));
   }
-  try {
-    const response = await fetch('versions.json', { cache: 'no-store' });
+  mark('launcher');
+  // Liste des versions : le réseau d'abord ; s'il traîne, la dernière liste connue (Wi-Fi lent, iPad réveillé).
+  const fresh = fetch('versions.json', { cache: 'no-store' }).then((response) => {
     if (!response.ok) throw new Error(`versions.json : erreur ${response.status}`);
-    manifest = await response.json();
+    return response.json();
+  }).then((list) => {
+    try { localStorage.setItem(MANIFEST_KEY, JSON.stringify(list)); } catch (e) { /* copie non essentielle */ }
+    return list;
+  });
+  let known = null;
+  try { known = JSON.parse(localStorage.getItem(MANIFEST_KEY)); } catch (e) { known = null; }
+  try {
+    if (known && known.versions) {
+      const late = new Promise((resolve) => setTimeout(() => resolve(null), MANIFEST_WAIT));
+      manifest = await Promise.race([fresh, late]).catch(() => null);
+      if (!manifest) {
+        manifest = known;
+        timings.oldList = true;
+        // La liste à jour arrive plus tard : elle sert à proposer une mise à jour.
+        fresh.then((list) => {
+          manifest = list;
+          if (booted) offerUpdate(readState().lastGood);
+        }).catch(() => {});
+      }
+    } else manifest = await fresh;
   } catch (e) {
     rescue('La liste des versions est inaccessible. Vérifie la connexion au premier lancement.', e.message);
     return;
   }
+  mark('list');
   const state = readState();
   const id = [state.selected, state.lastGood, manifest.recommended].find((v) => v && findVersion(v));
   const version = findVersion(id);
@@ -174,7 +224,9 @@ async function boot() {
   document.documentElement.classList.toggle('kot-test', Boolean(version.test));
   try {
     await loadCss(version);
+    mark('css');
     const app = await import(`./releases/${id}/js/app.js`);
+    mark('code');
     root.replaceChildren();
     await app.start({
       root, version, manifest, prepare, switchTo, releaseUrls,
