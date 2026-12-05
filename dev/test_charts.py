@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site" if (ROOT / "site").is_dir() else ROOT
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 OUT.mkdir(parents=True, exist_ok=True)
-APP = "0.7.0"
+APP = "0.8.0"
 THEMES = ("bento", "bento-nuit", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
 results, errors = [], []
 
@@ -156,7 +156,10 @@ def preview(page, tag):
     check(f"{tag} aperçu : retour à Apparence", page.evaluate("location.hash") == "#/reglages/apparence")
     check(f"{tag} aperçu : rien d'enregistré", [page.evaluate(ROWS, s) for s in ("settings", "notes", "journal")] == stored)
     go(page, "accueil", ".board .widget")
-    check(f"{tag} aucun graphique sur l'accueil", page.locator(".ring, .meter, .split").count() == 0)
+    # Depuis la 0.8.0, les blocs Tâches et Habitudes ont de vrais graphiques ; aucun ailleurs, aucun « Exemple ».
+    check(f"{tag} aucun graphique d'exemple sur l'accueil",
+          page.locator('.widget:not([data-widget="tasks"]):not([data-widget="habits"]) :is(.ring, .meter, .split)').count() == 0
+          and "Exemple" not in page.locator(".board").inner_text())
 
 
 def hex_rgb(value):

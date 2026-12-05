@@ -334,13 +334,13 @@ def backups(page):
     check("Sauvegarde confirmée et datée", True)
     dump = json.loads(first.read_text(encoding="utf-8"))
     check("Fichier : contenu complet sans secrets",
-          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["events", "journal", "notes", "reminders", "settings"],
+          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["calendars", "events", "habits", "journal", "notes", "reminders", "settings", "tasks"],
           str(sorted(dump["stores"])))
 
     refused(page, "pas du json", "illisible", "fichier illisible")
     refused(page, json.dumps({"app": "kot-diagnostic", "token": "x"}), "test de l'iPad", "fichier du diagnostic")
     refused(page, json.dumps({**dump, "format": 2}), "plus récente", "format plus récent")
-    refused(page, json.dumps({**dump, "stores": {**dump["stores"], "tasks": [{"id": "t"}]}}),
+    refused(page, json.dumps({**dump, "stores": {**dump["stores"], "futur": [{"id": "t"}]}}),
             "rubriques inconnues", "rubrique inconnue")
     refused(page, json.dumps({**dump, "stores": {**dump["stores"], "notes": [{"text": "sans id"}]}}),
             "identifiant", "élément sans identifiant")
@@ -487,11 +487,11 @@ def newer_database(page, url):
       const next = old.version + 1;
       await new Promise((resolve, reject) => {
         const request = indexedDB.open('kot-data', next);
-        request.onupgradeneeded = () => request.result.createObjectStore('tasks', { keyPath: 'id' });
+        request.onupgradeneeded = () => request.result.createObjectStore('futur', { keyPath: 'id' });
         request.onsuccess = () => {
-          const tx = request.result.transaction('tasks', 'readwrite');
-          tx.objectStore('tasks').put({ id: 't1', updatedAt: 5, blob: new Uint8Array([1, 2, 250]).buffer });
-          tx.objectStore('tasks').transaction.oncomplete = () => { request.result.close(); resolve(); };
+          const tx = request.result.transaction('futur', 'readwrite');
+          tx.objectStore('futur').put({ id: 't1', updatedAt: 5, blob: new Uint8Array([1, 2, 250]).buffer });
+          tx.objectStore('futur').transaction.oncomplete = () => { request.result.close(); resolve(); };
         };
         request.onerror = () => reject(request.error);
       });
@@ -505,15 +505,15 @@ def newer_database(page, url):
     text = path.read_text(encoding="utf-8")
     dump = json.loads(text)
     check("Export : rubrique inconnue incluse (binaire compris)",
-          dump["stores"]["tasks"][0]["blob"] == {"__base64": "AQL6"})
+          dump["stores"]["futur"][0]["blob"] == {"__base64": "AQL6"})
     check("Export : secrets exclus", "NE-PAS-EXPORTER" not in text)
     choose(page, path)
     confirm_import(page, "Remplacer", "Données remplacées")
     back = page.evaluate("""() => new Promise((resolve) => {
       const open = indexedDB.open('kot-data');
       open.onsuccess = () => {
-        const tx = open.result.transaction(['tasks', 'secrets']);
-        const task = tx.objectStore('tasks').get('t1');
+        const tx = open.result.transaction(['futur', 'secrets']);
+        const task = tx.objectStore('futur').get('t1');
         const secret = tx.objectStore('secrets').get('cle');
         tx.oncomplete = () => resolve([Array.from(new Uint8Array(task.result.blob)), secret.result.value]);
       };
@@ -538,10 +538,10 @@ def recovery_import(browser, url, recovery):
     open_app(page, url)
     choose(page, recovery)
     page.wait_for_selector(".preview-box, .notice.ko")
-    # La base neuve ne connaît pas « tasks » : refus attendu, expliqué
-    expect(page.locator(".notice.ko")).to_contain_text("tasks")
+    # La base neuve ne connaît pas « futur » : refus attendu, expliqué
+    expect(page.locator(".notice.ko")).to_contain_text("futur")
     data = json.loads(recovery.read_text(encoding="utf-8"))
-    del data["databases"]["kot-data"]["stores"]["tasks"]
+    del data["databases"]["kot-data"]["stores"]["futur"]
     cleaned = OUT / "secours-sans-taches.json"
     cleaned.write_text(json.dumps(data), encoding="utf-8")
     choose(page, cleaned)

@@ -18,7 +18,7 @@ RELEASES = SITE / "releases"
 # Versions déjà publiées : leurs dossiers ne changent JAMAIS (décision D22).
 # Après publication d'une version, l'ajouter ici avec l'empreinte de ses fichiers.
 PUBLISHED = Path(__file__).resolve().parent / "published.json"
-RECOMMENDED = "0.7.0"
+RECOMMENDED = "0.8.0"
 
 # numéro, nom, date, marque (None = version de l'application), styles dans l'ordre
 ENTRIES = [
@@ -42,6 +42,9 @@ ENTRIES = [
     ("0.7.0", "Bento nuit, agenda et rappels", "2026-12-05", None,
      ["css/tokens.css", "css/base.css", "css/layout.css", "css/components.css", "css/dashboard.css", "css/charts.css",
       "css/sections.css", "css/agenda.css", "css/modes.css"]),
+    ("0.8.0", "Tâches, habitudes et import de calendrier", "2026-12-05", None,
+     ["css/tokens.css", "css/base.css", "css/layout.css", "css/components.css", "css/dashboard.css", "css/charts.css",
+      "css/sections.css", "css/agenda.css", "css/tasks.css", "css/modes.css"]),
 ]
 
 
