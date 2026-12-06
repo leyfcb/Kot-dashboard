@@ -7,6 +7,7 @@ Usage : python3 dev/test_j1.py [dossier_captures] [copie_du_site_publié]
 """
 import functools
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -69,6 +70,9 @@ def watch(page):
 def new_page(browser, viewport=None, **options):
     context = browser.new_context(viewport=viewport or LANDSCAPE, has_touch=True,
                                   accept_downloads=True, locale="fr-BE", **options)
+    # Depuis la 0.14.2 : les lectures gardées en mémoire sont gelées, une modification par le code lève une erreur.
+    if os.environ.get('KOT_NOFREEZE') != '1':
+        context.add_init_script("try { localStorage.setItem('kot.freeze', '1'); } catch (e) {}")
     return context, watch(context.new_page())
 
 
