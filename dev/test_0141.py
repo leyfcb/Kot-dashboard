@@ -17,7 +17,7 @@ import test_080 as t8
 from test_j1 import OUT, button, check, expect, go, title, notes
 from test_090 import modal, wait, add_subject, stored, one
 
-APP = "0.15.0"
+APP = "0.16.0"
 OLD = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 
 EXAMS = t8.ICS.replace("END:VCALENDAR", """BEGIN:VEVENT
@@ -131,9 +131,9 @@ def speed(browser, url):
     real = json.loads((base.SITE / "versions.json").read_text(encoding="utf-8"))
     newer = json.loads(json.dumps(real))
     copy = dict(next(v for v in real["versions"] if v["id"] == APP))
-    copy["id"] = "0.15.1"
+    copy["id"] = "0.16.1"
     newer["versions"].append(copy)
-    newer["recommended"] = "0.15.1"
+    newer["recommended"] = "0.16.1"
 
     def slow(route):
         page.wait_for_timeout(3500)
@@ -144,10 +144,10 @@ def speed(browser, url):
     title(page, "Accueil")
     t = json.loads(page.evaluate("localStorage.getItem('kot.timings')"))
     check("Réseau lent : démarrage avec la dernière liste connue (moins de 3 s d'attente)", t.get("oldList") is True and t["list"] < 3200, str(t))
-    expect(page.locator("#kot-update")).to_contain_text("0.15.1", timeout=8000)
+    expect(page.locator("#kot-update")).to_contain_text("0.16.1", timeout=8000)
     check("Réseau lent : la mise à jour est proposée quand la liste arrive", True)
     stored_list = json.loads(page.evaluate("localStorage.getItem('kot.manifest')"))
-    check("Liste à jour gardée pour la fois suivante", stored_list["recommended"] == "0.15.1")
+    check("Liste à jour gardée pour la fois suivante", stored_list["recommended"] == "0.16.1")
     context.close()
 
 

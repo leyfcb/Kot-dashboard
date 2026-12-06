@@ -17,8 +17,8 @@ SITE = ROOT / "site" if (ROOT / "site").is_dir() else ROOT
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 OUT.mkdir(parents=True, exist_ok=True)
 THEMES = ("bento", "bento-nuit", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
-ORDER = ["studies", "exams", "agenda", "tasks", "habits", "kitchen", "budget", "time", "notes", "modes", "extras", "settings"]
-READY = {"studies": "Disponible", "exams": "Disponible", "agenda": "Disponible", "tasks": "Disponible", "habits": "Disponible", "notes": "Disponible", "modes": "Horloge, Étude et Cuisine disponibles", "time": "Disponible", "budget": "Disponible", "kitchen": "Disponible", "settings": "Disponible"}
+ORDER = ["studies", "exams", "agenda", "tasks", "habits", "kitchen", "budget", "time", "notes", "music", "modes", "extras", "settings"]
+READY = {"studies": "Disponible", "exams": "Disponible", "agenda": "Disponible", "tasks": "Disponible", "habits": "Disponible", "notes": "Disponible", "modes": "5 modes", "time": "Disponible", "budget": "Disponible", "kitchen": "Disponible", "music": "Disponible", "extras": "Disponible", "settings": "Disponible"}
 results, errors = [], []
 
 
@@ -91,10 +91,10 @@ with sync_playwright() as pw:
             go(page, "rubriques", ".section")
             r = page.evaluate(READ)
             tag = f"{theme} {way}"
-            check(f"{tag} douze cartes dans l'ordre", r["ids"] == ORDER, r["ids"])
+            check(f"{tag} treize cartes dans l'ordre", r["ids"] == ORDER, r["ids"])
             check(f"{tag} états", all(r["states"][i] == READY.get(i, "Bientôt") for i in ORDER), r["states"])
             check(f"{tag} pointillés réservés aux rubriques à venir", r["dashed"] == [i for i in ORDER if i not in READY], r["dashed"])
-            check(f"{tag} colonnes", r["columns"] == (4 if way == "paysage" else 3), r["columns"])
+            check(f"{tag} colonnes", r["columns"] == (5 if way == "paysage" else 4), r["columns"])
             check(f"{tag} tout visible sans défiler", r["bottom"] <= r["floor"], (r["bottom"], r["floor"]))
             check(f"{tag} aucun débordement", r["wide"] and not r["clipped"] and not r["small"], (r["wide"], r["clipped"]))
             check(f"{tag} texte lisible (>= 4,5)", r["contrast"] >= 4.5, f'{r["contrast"]:.2f}')
@@ -122,9 +122,9 @@ with sync_playwright() as pw:
             page.wait_for_selector(".section", state="detached")
             page.wait_for_timeout(250)
             check(f"{way} carte {ident} ouvre sa page", title(page) == expected, title(page))
-            if ident in ("extras",):
+            if ident == "extras":
                 text = page.locator("main").text_content()
-                check(f"{way} {ident} : annoncé comme pas disponible", "Pas encore disponible" in text and not JALON.search(text), text)
+                check(f"{way} {ident} : rubrique disponible (avant de partir)", "Avant de quitter le kot" in text and not JALON.search(text), text[:200])
             page.click("main a.back")
             page.wait_for_selector(".section")
             check(f"{way} {ident} : retour aux rubriques", page.evaluate("location.hash") == "#/rubriques")
@@ -132,7 +132,7 @@ with sync_playwright() as pw:
         page.click('.section[data-section="modes"]')
         page.wait_for_selector(".modal")
         modal = page.locator(".modal").text_content()
-        check(f"{way} carte Modes : menu, sans numéro de jalon", "Horloge" in modal and "Bientôt" in modal and not JALON.search(modal), modal)
+        check(f"{way} carte Modes : menu, cinq modes, sans numéro de jalon", "Horloge" in modal and "Ambiance" in modal and "Bientôt" not in modal and not JALON.search(modal), modal)
         page.locator(".modal button.row", has_text="Horloge").click()
         page.wait_for_selector(".mode")
         page.wait_for_timeout(300)
@@ -152,14 +152,14 @@ with sync_playwright() as pw:
         page.wait_for_selector('[data-module="tasks"] .switch[aria-checked="false"]')
         go(page, "rubriques", ".section")
         check(f"{way} rubrique masquée retirée et signalée", page.locator('.section[data-section="tasks"]').count() == 0
-              and page.locator(".section").count() == 11 and "Rubriques masquées : Tâches" in page.locator("main").text_content())
+              and page.locator(".section").count() == 12 and "Rubriques masquées : Tâches" in page.locator("main").text_content())
         go(page, "taches", "main h1")
         check(f"{way} rubrique masquée : page explicite", "Rubrique masquée" in page.locator("main").text_content())
         go(page, "reglages/rubriques", '[data-module="tasks"] .switch')
         page.click('[data-module="tasks"] .switch')
         page.wait_for_selector('[data-module="tasks"] .switch[aria-checked="true"]')
         go(page, "rubriques", '.section[data-section="tasks"]')
-        check(f"{way} rubrique réaffichée", page.locator(".section").count() == 12)
+        check(f"{way} rubrique réaffichée", page.locator(".section").count() == 13)
 
         go(page, "accueil", ".shortcut")
         page.wait_for_timeout(300)

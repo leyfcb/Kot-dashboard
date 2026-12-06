@@ -15,7 +15,7 @@ from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go
 from test_090 import modal, wait, one, add_subject
 from test_0100 import new_blocus, add_block
 
-APP = "0.15.0"
+APP = "0.16.0"
 day = ag.day
 stored = ag.stored
 

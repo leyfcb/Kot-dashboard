@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout de la 0.15.0 : base de données moins sollicitée (lectures gardées en mémoire
+"""Tests de bout en bout de la 0.16.0 : base de données moins sollicitée (lectures gardées en mémoire
 jusqu'à la prochaine écriture ; bloc Sauvegarde qui ne relit plus toute la base) ; mesure de la base dans Réglages > Version.
 
 Chromium, pas Safari 15. Usage : python3 dev/test_0142.py <dossier_captures>
@@ -19,7 +19,7 @@ import test_0100 as t10
 import perf
 from test_j1 import OUT, button, check, expect, go, title, notes, rows
 
-APP = "0.15.0"
+APP = "0.16.0"
 COUNT = """() => { window.__tx = []; const orig = IDBDatabase.prototype.transaction;
   IDBDatabase.prototype.transaction = function (names, mode) {
     window.__tx.push({ names: Array.isArray(names) ? names.slice() : [names], mode: mode || 'readonly', db: this.name });
@@ -127,7 +127,12 @@ def at_rest(browser, url):
       await a.dispatch('meals.add', { date: '2026-12-10', slot: 'dinner', recipe: r.id, servings: 2 });
       await a.dispatch('groceries.add', { name: 'lait', qty: '1 l', aisle: 'dairy', price: 90 });
       await a.dispatch('pantry.add', { name: 'oignon', place: 'fridge', expires: '2026-12-11' }); }""")
-    routes = ["accueil", "cuisine", "cuisine/courses", "cuisine/recettes", "cuisine/placards", "etudes", f"etudes/{s['id']}", "agenda", "blocus", f"blocus/{b['id']}", "temps", "budget", "habitudes",
+    page.evaluate("""async () => { const a = await import('./releases/""" + APP + """/js/core/actions.js');
+      await a.dispatch('appointments.add', { title: 'Rendez-vous d\\'essai', date: '2026-12-11', start: '09:00', documents: ['Carte'] });
+      await a.dispatch('plants.add', { name: 'Plante d\\'essai', every: 3, last: '2026-12-01' });
+      await a.dispatch('workouts.add', { date: '2026-12-09', kind: 'Course', minutes: 30, distance: '5' });
+      await a.dispatch('music.set', { playlists: [{ title: 'Essai', link: 'spotify:playlist:37i9dQZF1DX8NTLI2TtZa6' }] }); }""")
+    routes = ["accueil", "musique", "ambiance", "extras", "extras/rendez-vous", "extras/plantes", "extras/sport", "cuisine", "cuisine/courses", "cuisine/recettes", "cuisine/placards", "etudes", f"etudes/{s['id']}", "agenda", "blocus", f"blocus/{b['id']}", "temps", "budget", "habitudes",
               "taches", "notes", "rubriques", "plus", "reglages", "reglages/version", "reglages/donnees", "reglages/instantanes",
               "reglages/historique", "reglages/apparence", "reglages/rubriques", "accueil"]
 

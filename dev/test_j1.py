@@ -168,11 +168,11 @@ def navigation(page):
     page.locator(".bar-sections").click()
     title(page, "Toutes les rubriques")
     check("Barre : écran Rubriques", page.locator(".bar-sections").get_attribute("aria-current") == "page"
-          and page.locator(".section").count() == 12)
+          and page.locator(".section").count() == 13)
     page.locator('.section[data-section="extras"]').click()
     title(page, "Extras")
-    expect(page.locator("main")).to_contain_text("Pas encore disponible")
-    check("Rubrique future signalée comme non disponible", True)
+    expect(page.locator("main")).to_contain_text("Avant de quitter le kot")
+    check("Rubrique Extras ouverte depuis l'écran Rubriques", True)
     page.locator("main a.back").click()
     title(page, "Toutes les rubriques")
     page.locator('.section[data-section="settings"]').click()
@@ -301,7 +301,7 @@ def modules(page):
     page.reload()
     title(page, "Rubriques affichées")
     go(page, "rubriques")
-    expect(page.locator(".section")).to_have_count(11)
+    expect(page.locator(".section")).to_have_count(12)
     check("Rubrique masquée, conservé après rechargement", card.count() == 0)
     go(page, "budget")
     expect(page.locator("main")).to_contain_text("Rubrique masquée")
@@ -338,7 +338,7 @@ def backups(page):
     check("Sauvegarde confirmée et datée", True)
     dump = json.loads(first.read_text(encoding="utf-8"))
     check("Fichier : contenu complet sans secrets",
-          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["blocus", "calendars", "chapters", "evals", "events", "groceries", "habits", "journal", "meals", "money", "notes", "pantry", "periods", "recipes", "reminders", "sessions", "settings", "studyblocks", "subjects", "tasks", "timelogs", "works"],
+          dump["app"] == "kot-dashboard" and sorted(dump["stores"]) == ["appointments", "blocus", "calendars", "chapters", "evals", "events", "groceries", "habits", "journal", "meals", "money", "notes", "pantry", "periods", "plants", "recipes", "reminders", "sessions", "settings", "studyblocks", "subjects", "tasks", "timelogs", "workouts", "works"],
           str(sorted(dump["stores"])))
 
     refused(page, "pas du json", "illisible", "fichier illisible")
