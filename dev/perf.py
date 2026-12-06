@@ -12,11 +12,11 @@ import test_j1 as base
 import test_agenda as ag
 from test_090 import modal
 
-SLOW = float(sys.argv[1]) if len(sys.argv) > 1 else 6
-COUNT = int(sys.argv[2]) if len(sys.argv) > 2 else 900
+SLOW = 6
+COUNT = 900
 
 
-def big_ics(count):
+def big_ics(count, folder=None):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Essai//FR", "X-WR-CALNAME:Horaire long"]
     start = datetime.date(2026, 9, 14)
     for i in range(count):
@@ -27,7 +27,7 @@ def big_ics(count):
                   f"SUMMARY:Cours d'essai {i % 23}", f"LOCATION:Salle {i % 40}",
                   "DESCRIPTION:" + ("Groupe A\\nEnseignant d'essai\\nRemarque " * 4), "END:VEVENT"]
     lines.append("END:VCALENDAR")
-    path = base.OUT / "long.ics"
+    path = (folder or base.OUT) / "long.ics"
     path.write_text("\r\n".join(lines), encoding="utf-8")
     return path
 
@@ -42,6 +42,9 @@ def timed(page, label, action, ready):
 
 
 def main():
+    global SLOW, COUNT
+    SLOW = float(sys.argv[1]) if len(sys.argv) > 1 else 6
+    COUNT = int(sys.argv[2]) if len(sys.argv) > 2 else 900
     server, url, folder = base.serve(base.SITE)
     with base.sync_playwright() as p:
         browser = p.chromium.launch()

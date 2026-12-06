@@ -18,7 +18,7 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp())
 OUT.mkdir(parents=True, exist_ok=True)
 THEMES = ("bento", "bento-nuit", "soleil", "nuit", "ocean", "foret", "jour", "pastel")
 ORDER = ["studies", "exams", "agenda", "tasks", "habits", "kitchen", "budget", "time", "notes", "modes", "extras", "settings"]
-READY = {"studies": "Disponible", "exams": "Disponible", "agenda": "Disponible", "tasks": "Disponible", "habits": "Disponible", "notes": "Disponible", "modes": "Horloge et Étude disponibles", "time": "Disponible", "budget": "Disponible", "settings": "Disponible"}
+READY = {"studies": "Disponible", "exams": "Disponible", "agenda": "Disponible", "tasks": "Disponible", "habits": "Disponible", "notes": "Disponible", "modes": "Horloge, Étude et Cuisine disponibles", "time": "Disponible", "budget": "Disponible", "kitchen": "Disponible", "settings": "Disponible"}
 results, errors = [], []
 
 
@@ -122,7 +122,7 @@ with sync_playwright() as pw:
             page.wait_for_selector(".section", state="detached")
             page.wait_for_timeout(250)
             check(f"{way} carte {ident} ouvre sa page", title(page) == expected, title(page))
-            if ident in ("kitchen", "extras"):
+            if ident in ("extras",):
                 text = page.locator("main").text_content()
                 check(f"{way} {ident} : annoncé comme pas disponible", "Pas encore disponible" in text and not JALON.search(text), text)
             page.click("main a.back")

@@ -18,7 +18,7 @@ RELEASES = SITE / "releases"
 # Versions déjà publiées : leurs dossiers ne changent JAMAIS (décision D22).
 # Après publication d'une version, l'ajouter ici avec l'empreinte de ses fichiers.
 PUBLISHED = Path(__file__).resolve().parent / "published.json"
-RECOMMENDED = "0.14.2"
+RECOMMENDED = "0.15.0"
 
 # numéro, nom, date, marque (None = version de l'application), styles dans l'ordre
 ENTRIES = [
@@ -72,6 +72,9 @@ ENTRIES = [
     ("0.14.2", "iPad mini 4 : base de données moins sollicitée, touchers plus rapides", "2026-12-05", None,
      ["css/tokens.css", "css/base.css", "css/layout.css", "css/components.css", "css/dashboard.css", "css/charts.css",
       "css/sections.css", "css/agenda.css", "css/tasks.css", "css/studies.css", "css/blocus.css", "css/time.css", "css/budget.css", "css/modes.css"]),
+    ("0.15.0", "Cuisine : repas de la semaine, courses, recettes, placards, mode Cuisine", "2026-12-06", None,
+     ["css/tokens.css", "css/base.css", "css/layout.css", "css/components.css", "css/dashboard.css", "css/charts.css",
+      "css/sections.css", "css/agenda.css", "css/tasks.css", "css/studies.css", "css/blocus.css", "css/time.css", "css/budget.css", "css/kitchen.css", "css/modes.css"]),
 ]
 
 
