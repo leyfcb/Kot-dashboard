@@ -1,0 +1,52 @@
+/* Blocus : liste, frise, planning du jour, avancement, bilan. */
+.blocus { display: flex; flex-direction: column; gap: 14px; }
+.blocus > .card { margin: 0; }
+.bl-list { display: flex; flex-direction: column; gap: 8px; }
+.bl-row > .icon:first-child { color: var(--chart); }
+.bl-current { border-width: 2px; border-color: var(--chart); }
+.bl-trash { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bl-trash li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+.bl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.bl-facts { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 220px; }
+.bl-facts p { margin: 0; }
+.bl-next { padding: 8px 12px; border-left: 6px solid var(--subject); border-radius: 10px; background: var(--soft); }
+
+/* Frise : un bouton par jour, défilement horizontal */
+.bl-frise { display: flex; gap: 4px; overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; }
+.bl-day { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 44px; min-height: 112px; padding: 6px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.bl-day small { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+.bl-day strong { font-size: 15px; }
+.bl-monday { margin-left: 8px; }
+.bl-now { border-color: var(--chart); border-width: 2px; }
+.bl-picked { background: var(--chart); color: #fff; }
+.bl-picked small { color: inherit; }
+.bl-exam { box-shadow: inset 0 -4px 0 var(--fill-ko); }
+.bl-gauge { position: relative; display: block; width: 12px; height: 44px; margin-top: 2px; border-radius: 6px; background: var(--soft); overflow: hidden; }
+.bl-gauge i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 6px; }
+.bl-planned { background: var(--chart); opacity: 0.35; }
+.bl-done { background: var(--chart); }
+.bl-picked .bl-gauge { background: rgba(255, 255, 255, 0.35); }
+.bl-picked .bl-planned, .bl-picked .bl-done { background: #fff; }
+.bl-marks { display: flex; gap: 2px; min-height: 10px; }
+.bl-exam-dot { display: block; width: 10px; height: 10px; border: 2px solid var(--surface); border-radius: 50%; background: var(--subject); }
+
+/* Planning du jour */
+.bl-exam-line { margin: 0 0 8px; padding: 8px 12px; border-left: 6px solid var(--subject); border-radius: 10px; background: var(--soft); font-weight: 600; }
+.bl-blocks { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.bl-block { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 0; border-radius: 14px; background: var(--soft); box-shadow: inset 6px 0 0 var(--subject); }
+.bl-block-body { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+.bl-block-main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 48px; padding: 4px 4px 4px 18px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.bl-block-main small { color: var(--muted); }
+.bl-block.bl-ok .bl-block-main strong { text-decoration: line-through; opacity: 0.7; }
+
+/* Avancement par matière */
+.bl-subjects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 620px) { .bl-subjects { grid-template-columns: minmax(0, 1fr); } }
+.bl-subject { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 14px; border-top: 6px solid var(--subject); border-radius: 16px; background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+.bl-subject-top { display: flex; flex-direction: column; gap: 2px; }
+.bl-subject-top small { color: var(--muted); }
+.bl-chapters { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 6px 18px; }
+.bl-pause { background: transparent; box-shadow: none; border: 1px dashed var(--line); }
+.bl-pause .bl-block-main { min-height: 40px; color: var(--muted); }
+.bl-pause .bl-block-main strong { font-weight: 600; }
