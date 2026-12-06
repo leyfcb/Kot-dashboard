@@ -1,0 +1,137 @@
+/* Tâches et habitudes. */
+.nothing { color: var(--muted); text-align: center; }
+.struck { text-decoration: line-through; opacity: .7; }
+
+/* Liste de tâches */
+.tasks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tasks.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.task { display: flex; align-items: stretch; min-width: 0; overflow: hidden; border-radius: 14px; background: var(--soft); }
+.task.u-late { box-shadow: inset 4px 0 0 var(--fill-ko); }
+.task.u-today { box-shadow: inset 4px 0 0 var(--fill-warn); }
+.task.is-done .task-text strong { text-decoration: line-through; opacity: .65; }
+button.check.done .icon { background: var(--fill-ok); border-color: var(--fill-ok); color: #ffffff; }
+button.check.done .icon path { opacity: 1; }
+.task-text { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; padding: 7px 10px 7px 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.task-text strong { min-width: 0; font-size: 15px; word-break: break-word; }
+.task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted); font-size: 12px; }
+.task-meta .cat { display: inline-flex; align-items: center; gap: 5px; }
+.task-meta .dot { width: 10px; height: 10px; }
+.task-meta .when { padding: 2px 8px; }
+.task-meta .when.u-today { background: #ffd54a; color: #241800; }
+.task-meta .when.u-late { background: #b3123a; color: #ffffff; }
+.prio { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #b3123a; color: #ffffff; font-weight: 800; }
+.subs, .rep { font-weight: 700; }
+.task-group h3 { margin: 6px 0 8px; font-size: 15px; }
+.task-group.u-late h3 { color: var(--ko); }
+
+.task-stats { display: flex; flex-direction: column; gap: 14px; }
+.task-stats, .habit-stats { margin-bottom: 14px; }
+.page-tools-gap, .cal-bar + .chips:not(:empty) { margin-bottom: 12px; }
+.habit-stats + .card { margin-bottom: 14px; }
+.task-rings { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 18px; }
+.task-week-bars { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 220px; }
+.mini-bars { display: flex; align-items: stretch; gap: 6px; height: 96px; }
+.bar-day { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.bar-day b { height: 16px; font-size: 12px; }
+.bar-col { position: relative; display: block; flex: 1; width: 100%; max-width: 30px; overflow: hidden; border-radius: 6px; background: var(--soft); }
+.bar-col i { position: absolute; right: 0; bottom: 0; left: 0; border-radius: 6px 6px 0 0; background: var(--chart); }
+.bar-day.zero .bar-col i { display: none; }
+.bar-day small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+.task-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.week-day { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 6px; border-radius: 12px; background: var(--surface); }
+.week-day.is-today { box-shadow: inset 0 0 0 3px var(--text); }
+.week-day header { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.week-day .task { flex-direction: column; }
+.week-day .check { width: 100%; min-height: 36px; }
+.week-day .task-text { min-height: 0; padding: 0 6px 6px; }
+.week-day .task-text strong { font-size: 13px; }
+.tool.small { min-width: 36px; min-height: 36px; }
+@media (orientation: portrait), (max-width: 760px) {
+  .task-week { grid-template-columns: minmax(0, 1fr); }
+  .week-day .task { flex-direction: row; }
+  .week-day .check { width: 48px; }
+}
+.cell.picked { box-shadow: inset 0 0 0 3px var(--chart); }
+.cell .count { align-self: center; min-width: 24px; padding: 1px 6px; border-radius: 10px; background: var(--chart); color: #ffffff; font-size: 13px; font-weight: 800; }
+.cell .count.late { background: #b3123a; }
+.cell .count.ok { background: var(--fill-ok); }
+
+.subtasks { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.subtasks li { display: flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 12px; background: var(--soft); }
+.sub-edit { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sub-edit li { display: flex; align-items: center; gap: 6px; }
+.sub-edit input { flex: 1; }
+.btn .icon:only-child { margin: 0; }
+.cat-edit > div { gap: 8px; }
+.swatches { gap: 6px; }
+.choice.swatch { min-width: 44px; padding: 8px 12px; }
+.choice.swatch .dot { width: 20px; height: 20px; }
+
+/* Blocs d'accueil */
+.widget-rings { display: flex; align-items: center; gap: 14px; }
+.widget-count { margin: 0; }
+.widget-count strong { font-size: 26px; }
+.widget-week { flex: 1; min-width: 0; }
+
+/* Habitudes : pastilles du jour */
+.habit-pills { display: flex; flex-wrap: wrap; gap: 12px 10px; margin: 0; padding: 0; list-style: none; }
+.habit-pill { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; }
+.habit-dot { position: relative; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; padding: 0; border: 4px solid var(--habit); border-radius: 50%; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.habit-pill:not(.done) .habit-dot { background: linear-gradient(to top, var(--habit) var(--part, 0%), var(--surface) var(--part, 0%)); }
+.habit-pill.done .habit-dot { background: var(--habit); color: #1b1630; }
+.habit-pill.done .habit-dot .icon { width: 28px; height: 28px; stroke-width: 3; }
+.habit-name { display: flex; flex-direction: column; align-items: center; max-width: 100%; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; word-break: break-word; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.habit-name small { color: var(--muted); font-weight: 600; }
+
+/* Habitudes : fiche et cartes */
+.dot.big { width: 22px; height: 22px; }
+.habit-head { display: flex; align-items: center; gap: 12px; }
+.habit-head h3 { margin: 0; }
+.habit-figures { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
+.figure { display: flex; flex-direction: column; align-items: center; }
+.figure strong { font-size: 34px; line-height: 1; }
+.figure small { color: var(--muted); }
+.day-checks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.day-check { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; padding: 4px 2px; border: 3px solid var(--habit); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.day-check small { font-size: 11px; }
+.day-check span { font-size: 11px; font-weight: 700; }
+.day-check.s-done { background: var(--habit); color: #1b1630; }
+.day-check.s-missed { border-style: dashed; opacity: .75; }
+.day-check.s-free, .day-check.s-paused, .day-check.s-before { border-color: var(--line); color: var(--muted); }
+
+.heat-wrap { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; }
+.heat-days { display: grid; grid-template-rows: repeat(7, 14px); gap: 3px; color: var(--muted); font-size: 10px; line-height: 14px; }
+.heatmap { display: flex; gap: 3px; }
+.heat-col { display: grid; grid-template-rows: repeat(7, 14px); gap: 3px; }
+.heat { display: block; width: 14px; height: 14px; border-radius: 4px; background: var(--soft); }
+.heat.s-done { background: var(--habit, var(--fill-ok)); }
+.heat.s-part { background: var(--habit, var(--fill-ok)); opacity: .45; }
+.heat.s-missed { box-shadow: inset 0 0 0 2px var(--fill-ko); background: transparent; }
+.heat.s-open { box-shadow: inset 0 0 0 2px var(--text); background: transparent; }
+.heat.s-paused { background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 6px); }
+.heat.s-before { opacity: .35; }
+.heat.s-future { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.heat-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 12px; }
+.heat-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.heat-legend .heat { --habit: var(--fill-ok); }
+
+.habit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (orientation: portrait), (max-width: 760px) { .habit-grid { grid-template-columns: minmax(0, 1fr); } }
+.habit-card { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.habit-title { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.habit-title > span:nth-child(2) { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.habit-title small { color: var(--muted); }
+.streak { display: flex; flex-direction: column; align-items: center; min-width: 54px; padding: 4px 8px; border-radius: 14px; background: var(--habit); color: #1b1630; }
+.streak b { font-size: 22px; line-height: 1; }
+.streak small { color: #1b1630; font-size: 11px; }
+.mini-bars.weeks .bar-day b { font-size: 11px; }
+
+/* Thème Bento nuit : dans les blocs colorés, tout est blanc et lisible. */
+:root[data-look="bento"] .widget .task { background: rgba(255, 255, 255, .7); }
+:root[data-look="bento"][data-vivid] .widget .task { background: rgba(12, 6, 32, .28); }
+:root[data-look="bento"][data-vivid] .widget .task-meta { color: rgba(255, 255, 255, .9); }
+:root[data-look="bento"][data-vivid] .widget .habit-dot { background: rgba(12, 6, 32, .25); border-color: #ffffff; color: #ffffff; }
+:root[data-look="bento"][data-vivid] .widget .habit-pill:not(.done) .habit-dot { background: linear-gradient(to top, rgba(255, 255, 255, .55) var(--part, 0%), rgba(12, 6, 32, .25) var(--part, 0%)); }
+:root[data-look="bento"][data-vivid] .widget .habit-pill.done .habit-dot { background: #ffffff; color: #241247; }
+:root[data-look="bento"][data-vivid] .widget button.check.done .icon { background: #ffffff; border-color: #ffffff; color: #241247; }
