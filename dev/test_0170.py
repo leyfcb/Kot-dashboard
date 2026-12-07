@@ -18,7 +18,7 @@ import test_agenda as ag
 from test_j1 import OUT, PORTRAIT, button, check, expect, go, title
 from test_090 import modal, wait, stored
 
-APP = "0.18.0"
+APP = "0.18.1"
 
 
 def setting(page, ident):
@@ -191,7 +191,7 @@ def photos(page):
     check("Photo : fond du bloc (adresse blob:)", "blob:" in w.locator(".w-photo").evaluate("e => e.style.backgroundImage"))
     check("Photo : voile à 45 %", w.locator(".w-veil").evaluate("e => e.style.opacity") == "0.45")
     size = page.evaluate("""async () => {
-      const m = await import('./releases/0.18.0/js/data/media.js');
+      const m = await import('./releases/0.18.1/js/data/media.js');
       const list = await m.listPhotos();
       const url = await m.photoUrl(list[0].id);
       const img = new Image(); img.src = url; await img.decode();
@@ -199,7 +199,7 @@ def photos(page):
     }""")
     check("Photo : réduite à 2048 px, JPEG léger", size[0] == 1 and size[1] == 2048 and size[2] == 1365 and size[3] < 400000, str(size))
     snap = page.evaluate("""async () => {
-      const s = await import('./releases/0.18.0/js/data/backup.js');
+      const s = await import('./releases/0.18.1/js/data/backup.js');
       const d = await s.buildDump('test'); return Object.keys(d.stores).includes('photos') || JSON.stringify(d).length;
     }""")
     check("Photo : jamais copiée dans les instantanés automatiques", snap is not True and snap < 200000, str(snap))

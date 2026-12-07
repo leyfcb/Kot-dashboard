@@ -14,7 +14,7 @@ import test_agenda as ag
 from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go
 from test_090 import modal, wait
 
-APP = "0.18.0"
+APP = "0.18.1"
 day = ag.day
 stored = ag.stored
 

@@ -19,7 +19,7 @@ import test_0100 as t10
 import perf
 from test_j1 import OUT, button, check, expect, go, title, notes, rows
 
-APP = "0.18.0"
+APP = "0.18.1"
 COUNT = """() => { window.__tx = []; const orig = IDBDatabase.prototype.transaction;
   IDBDatabase.prototype.transaction = function (names, mode) {
     window.__tx.push({ names: Array.isArray(names) ? names.slice() : [names], mode: mode || 'readonly', db: this.name });
@@ -96,12 +96,11 @@ def no_loop(browser, url):
     context.close()
 
 
-def at_rest(browser, url):
-    """Précaution (06/12) : chaque page, avec des données dans toutes les rubriques, reste au repos :
-    presque aucune lecture de la base en 3 s, et la page répond tout de suite (pas de boucle)."""
-    context, page = ag.new_page(browser)
-    context.add_init_script("(" + COUNT + ")()")
-    base.open_app(page, url)
+def seed(page, app=APP, personal=True):
+    """Des données dans toutes les rubriques (calendrier importé de 900 éléments, matière, séance, chapitre, examen,
+    blocus, tâche, habitude, note, budget, cuisine, extras, musique, photo, styles, thème personnel, ambiance).
+    Renvoie la matière et le blocus créés. Aussi utilisé par test_j13 (app : version dont on appelle les actions ;
+    personal=False : sans photo, styles ni thèmes, pour une version antérieure à la 0.18.0)."""
     ag.agenda(page, "week")
     page.locator('[data-action="save"]').click()
     page.locator(".modal").locator('input[type="file"]').set_input_files(str(perf.big_ics(900, OUT)))
@@ -122,32 +121,43 @@ def at_rest(browser, url):
     box.locator('input[aria-label="Montant en euros"]').fill("4,20")
     page.locator('[data-action="add-money"]').click()
     page.wait_for_timeout(400)
-    page.evaluate("""async () => { const a = await import('./releases/""" + APP + """/js/core/actions.js');
+    page.evaluate("""async () => { const a = await import('./releases/""" + app + """/js/core/actions.js');
       const r = await a.dispatch('recipes.add', { title: 'Recette d\\'essai', servings: 2, ingredients: [{ name: 'pâtes', qty: 200, unit: 'g', price: 60, aisle: 'dry' }], steps: [{ text: 'Cuire 10 min', minutes: 10 }] });
       await a.dispatch('meals.add', { date: '2026-12-10', slot: 'dinner', recipe: r.id, servings: 2 });
       await a.dispatch('groceries.add', { name: 'lait', qty: '1 l', aisle: 'dairy', price: 90 });
       await a.dispatch('pantry.add', { name: 'oignon', place: 'fridge', expires: '2026-12-11' }); }""")
-    page.evaluate("""async () => { const a = await import('./releases/""" + APP + """/js/core/actions.js');
+    page.evaluate("""async () => { const a = await import('./releases/""" + app + """/js/core/actions.js');
       await a.dispatch('appointments.add', { title: 'Rendez-vous d\\'essai', date: '2026-12-11', start: '09:00', documents: ['Carte'] });
       await a.dispatch('plants.add', { name: 'Plante d\\'essai', every: 3, last: '2026-12-01' });
       await a.dispatch('workouts.add', { date: '2026-12-09', kind: 'Course', minutes: 30, distance: '5' });
       await a.dispatch('music.set', { playlists: [{ title: 'Essai', link: 'spotify:playlist:37i9dQZF1DX8NTLI2TtZa6' }] }); }""")
-    # 0.18.0 : une photo (image fabriquée ici) et un style sur chaque bloc, icônes, police, taille du texte.
-    page.evaluate("""async () => {
-      const m = await import('./releases/""" + APP + """/js/data/media.js');
-      const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
-      const x = c.getContext('2d'); x.fillStyle = '#3080c0'; x.fillRect(0, 0, 1200, 800);
-      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-      const id = await m.addPhoto(new File([blob], 'essai.png', { type: 'image/png' }));
-      const a = await import('./releases/""" + APP + """/js/core/actions.js');
-      const icon = { k: 'e', c: '📚' };
-      for (const w of ['reminders', 'agenda', 'studies', 'tasks', 'habits', 'blocus', 'time', 'budget', 'kitchen', 'extras', 'music', 'clock', 'weather', 'notes', 'backup', 'shortcuts']) {
-        await a.dispatch('widget.style', { id: w, style: { bg: w === 'agenda' || w === 'clock' ? 'photo' : 'gradient', photo: id, color: '#2a2f6b', color2: '#7c8cff', icon, font: 'futura', scale: '1.15', count: 5 } });
-      }
-      await a.dispatch('modules.look', { id: 'kitchen', icon, color: '#ff6b6b' });
-      // 0.18.0 : thème personnel avec photo de fond, ambiance programmée.
-      await a.dispatch('themes.setCustom', { list: [{ id: 'essai', name: 'Essai', base: 'bento', tiles: 'pastel', font: 'futura', backdrop: { kind: 'photo', photo: id } }] });
-      await a.dispatch('themes.setSchedule', { rules: [{ kind: 'season', season: 'autumn', theme: 'custom:essai' }] }); }""")
+    if personal:
+        # 0.18.0 : une photo (image fabriquée ici) et un style sur chaque bloc, icônes, police, taille du texte.
+        page.evaluate("""async () => {
+          const m = await import('./releases/""" + app + """/js/data/media.js');
+          const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
+          const x = c.getContext('2d'); x.fillStyle = '#3080c0'; x.fillRect(0, 0, 1200, 800);
+          const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+          const id = await m.addPhoto(new File([blob], 'essai.png', { type: 'image/png' }));
+          const a = await import('./releases/""" + app + """/js/core/actions.js');
+          const icon = { k: 'e', c: '📚' };
+          for (const w of ['reminders', 'agenda', 'studies', 'tasks', 'habits', 'blocus', 'time', 'budget', 'kitchen', 'extras', 'music', 'clock', 'weather', 'notes', 'backup', 'shortcuts']) {
+            await a.dispatch('widget.style', { id: w, style: { bg: w === 'agenda' || w === 'clock' ? 'photo' : 'gradient', photo: id, color: '#2a2f6b', color2: '#7c8cff', icon, font: 'futura', scale: '1.15', count: 5 } });
+          }
+          await a.dispatch('modules.look', { id: 'kitchen', icon, color: '#ff6b6b' });
+          // 0.18.0 : thème personnel avec photo de fond, ambiance programmée.
+          await a.dispatch('themes.setCustom', { list: [{ id: 'essai', name: 'Essai', base: 'bento', tiles: 'pastel', font: 'futura', backdrop: { kind: 'photo', photo: id } }] });
+          await a.dispatch('themes.setSchedule', { rules: [{ kind: 'season', season: 'autumn', theme: 'custom:essai' }] }); }""")
+    return s, b
+
+
+def at_rest(browser, url):
+    """Précaution (06/12) : chaque page, avec des données dans toutes les rubriques, reste au repos :
+    presque aucune lecture de la base en 3 s, et la page répond tout de suite (pas de boucle)."""
+    context, page = ag.new_page(browser)
+    context.add_init_script("(" + COUNT + ")()")
+    base.open_app(page, url)
+    s, b = seed(page)
     routes = ["accueil", "musique", "ambiance", "extras", "extras/rendez-vous", "extras/plantes", "extras/sport", "cuisine", "cuisine/courses", "cuisine/recettes", "cuisine/placards", "etudes", f"etudes/{s['id']}", "agenda", "blocus", f"blocus/{b['id']}", "temps", "budget", "habitudes",
               "taches", "notes", "rubriques", "plus", "reglages", "reglages/version", "reglages/donnees", "reglages/instantanes",
               "reglages/historique", "reglages/apparence", "reglages/rubriques", "reglages/veille", "accueil"]

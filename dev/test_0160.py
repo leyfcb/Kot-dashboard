@@ -15,7 +15,7 @@ import test_agenda as ag
 from test_j1 import OUT, PORTRAIT, button, check, expect, go, title
 from test_090 import modal, wait, stored, one
 
-APP = "0.18.0"
+APP = "0.18.1"
 LINK = "https://open.spotify.com/intl-fr/playlist/37i9dQZF1DX8NTLI2TtZa6?si=abc123"
 
 

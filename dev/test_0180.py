@@ -14,7 +14,7 @@ import test_agenda as ag
 from test_j1 import OUT, PORTRAIT, button, check, expect, go, title
 from test_090 import modal, wait, stored
 
-APP = "0.18.0"
+APP = "0.18.1"
 
 
 def setting(page, ident):
@@ -175,8 +175,8 @@ def board(page):
           and [i for i in info[0]["items"] if i["kind"] == "clock"][0]["style"] == "analog", str(info)[:300])
     # Fond clair : texte foncé automatique ; case colorée claire : texte foncé ; case colorée sombre : texte blanc.
     light = page.evaluate("""async () => {
-      const r = await import('./releases/0.18.0/js/modules/board/render.js');
-      const m = await import('./releases/0.18.0/js/modules/board/model.js');
+      const r = await import('./releases/0.18.1/js/modules/board/render.js');
+      const m = await import('./releases/0.18.1/js/modules/board/model.js');
       const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:1024px;height:748px;z-index:99';
       document.body.append(host);
       const screen = m.cleanScreen({ name: 'Clair', bg: { kind: 'color', color: '#fff1b8' }, items: [
@@ -194,7 +194,7 @@ def board(page):
     # Contexte : le matin (10 h) → Minimaliste
     page.locator('select[data-context="morning"]').select_option("minimal")
     wait(page, 400)
-    page.evaluate("async () => { const m = await import('./releases/0.18.0/js/core/modes.js'); await m.openMode('board'); }")
+    page.evaluate("async () => { const m = await import('./releases/0.18.1/js/core/modes.js'); await m.openMode('board'); }")
     wait(page, 800)
     kinds = page.locator(".mode.board-mode .vb-item").evaluate_all("els => els.map(e => e.dataset.kind)")
     check("Contexte : le matin, l'écran Minimaliste", sorted(kinds) == ["clock", "date", "weather"], str(kinds))

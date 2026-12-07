@@ -15,7 +15,7 @@ import test_agenda as ag
 from test_j1 import OUT, LANDSCAPE, PORTRAIT, button, check, expect, go, title
 from test_090 import modal, wait, stored, one
 
-APP = "0.18.0"
+APP = "0.18.1"
 PASTA = """200 g spaghetti ; 0,60
 2 oignons ; 0,40
 1 boîte de tomates pelées ; 0,89

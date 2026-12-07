@@ -14,7 +14,7 @@ import test_agenda as ag
 import test_080 as t8
 from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go
 
-APP = "0.18.0"
+APP = "0.18.1"
 day = ag.day
 stored = ag.stored
 
