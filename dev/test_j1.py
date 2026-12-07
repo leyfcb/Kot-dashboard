@@ -296,8 +296,8 @@ def themes(page):
 def modules(page):
     card = page.locator('.section[data-section="budget"]')
     go(page, "reglages/rubriques")
-    page.locator('[data-module="budget"] button').click()
-    expect(page.locator('[data-module="budget"] button')).to_have_attribute("aria-checked", "false")
+    page.locator('[data-module="budget"] .switch').click()
+    expect(page.locator('[data-module="budget"] .switch')).to_have_attribute("aria-checked", "false")
     page.reload()
     title(page, "Rubriques affichées")
     go(page, "rubriques")
@@ -312,13 +312,13 @@ def modules(page):
     expect(card).to_have_count(1)
     check("Rubrique rétablie depuis l'historique", True)
     go(page, "reglages/rubriques")
-    page.locator('[data-module="notes"] button').click()
+    page.locator('[data-module="notes"] .switch').click()
     expect(page.locator("button.bar-add")).to_be_hidden()
     go(page, "accueil")
     expect(page.locator("main h2", has_text="Notes rapides")).to_have_count(0)
     check("Notes masquées : bouton + et bloc retirés", len(notes(page)) == 1)
     go(page, "reglages/rubriques")
-    page.locator('[data-module="notes"] button').click()
+    page.locator('[data-module="notes"] .switch').click()
     expect(page.locator("button.bar-add")).to_be_visible()
 
 
