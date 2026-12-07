@@ -1,0 +1,147 @@
+/* Personnalisation (0.17.0) : icônes, sélecteurs (icônes, couleurs, photos), style des blocs.
+   Règle de performance : aucun flou ni effet de verre ; seulement couleurs, images réduites et opacité. */
+
+/* Icônes choisies */
+.glyph { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--g-size, 28px); height: var(--g-size, 28px); color: var(--g-color, currentColor); line-height: 1; vertical-align: middle; }
+.glyph svg { width: 100%; height: 100%; }
+.glyph-emoji { font-size: calc(var(--g-size, 28px) * .86); }
+.glyph-round, .glyph-square { width: calc(var(--g-size, 28px) * 1.6); height: calc(var(--g-size, 28px) * 1.6); padding: calc(var(--g-size, 28px) * .3); background: var(--g-bg, var(--soft)); }
+.glyph-round { border-radius: 50%; }
+.glyph-square { border-radius: 28%; }
+
+/* Choix de couleur */
+.color-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.color-pick .choice.swatch { flex-direction: row; width: auto; min-width: 42px; min-height: 42px; padding: 4px 8px; border-radius: 21px; }
+.color-pick .choice.swatch .dot { width: 24px; height: 24px; }
+.color-pick .free span { font-size: 13px; }
+.color-pick .choice.swatch[aria-pressed="true"], .color-pick .free.on { border-color: var(--text); }
+.color-pick .free { position: relative; gap: 6px; }
+.color-free { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-appearance: none; appearance: none; }
+.color-free::-webkit-color-swatch-wrapper { padding: 0; }
+.color-free::-webkit-color-swatch { border: 1px solid var(--line); border-radius: 50%; }
+
+/* Sélecteurs plein écran (icônes, photos) : au-dessus d'une fenêtre de saisie */
+.gp { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 27; display: flex; align-items: stretch; justify-content: center; padding: 12px; background: rgba(8, 10, 24, .55); }
+.gp-box { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1000px; max-height: 100%; padding: 16px; overflow-y: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); -webkit-overflow-scrolling: touch; }
+.gp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gp-head h2 { margin: 0; }
+.gp-head .actions { flex-wrap: nowrap; margin: 0; }
+.gp-main { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; min-height: 0; }
+.gp-browse { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.gp-search { width: 100%; }
+.gp-cats { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.gp-cats .choice { flex: none; min-height: 40px; padding: 6px 12px; }
+.gp-grid { display: grid; flex: 1; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; min-height: 160px; overflow-y: auto; align-content: start; -webkit-overflow-scrolling: touch; }
+.gp-item { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 52px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: var(--soft); color: var(--text); cursor: pointer; }
+.gp-item[aria-selected="true"] { border-color: var(--accent); }
+.gp-item:active { opacity: .6; }
+.gp-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.gp-preview { display: flex; align-items: center; justify-content: center; min-height: 110px; border-radius: 16px; background: var(--soft); }
+.gp-preview .glyph:not(.glyph-round):not(.glyph-square) { --g-size: 64px; }
+.gp-look .seg button { padding: 0 10px; font-size: 13px; }
+.gp-look .fields { grid-template-columns: 1fr; }
+@media (orientation: landscape) {
+  .gp-box.gp-tall { height: 100%; overflow: hidden; }
+}
+@media (orientation: portrait) {
+  .gp-main { grid-template-columns: 1fr; }
+  .gp-grid { max-height: 36vh; }
+}
+
+/* Photos */
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ph-tile { display: flex; flex-direction: column; gap: 6px; }
+.ph-item { padding: 0; overflow: hidden; border: 3px solid transparent; border-radius: 14px; background: var(--soft); aspect-ratio: 4 / 3; cursor: pointer; }
+.ph-item[aria-pressed="true"] { border-color: var(--accent); }
+.ph-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ph-tile .btn { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+
+/* Style des blocs */
+.widget.w-styled[data-font] { font-family: var(--w-font); }
+.widget.w-styled[data-font] .btn, .widget.w-styled[data-font] button { font-family: inherit; }
+.widget.w-styled[data-scale] .widget-body { zoom: var(--w-zoom, 1); }
+.widget.w-styled[data-height="tall"] { min-height: 300px; }
+.widget.w-styled[data-height="taller"] { min-height: 440px; }
+.widget.w-styled[data-radius="square"] { border-radius: 8px; }
+.widget.w-styled[data-radius="round"] { border-radius: 34px; }
+.widget.w-has-photo { overflow: hidden; }
+.widget > .w-photo, .widget > .w-veil { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; margin: 0; border-radius: inherit; pointer-events: none; }
+.w-photo { background-position: center; background-size: cover; }
+.w-veil.dark { background: #000000; }
+.w-veil.light { background: #ffffff; }
+.widget.w-has-photo > .widget-body, .widget.w-has-photo > .widget-bar { position: relative; z-index: 1; }
+.widget.w-shadow .widget-body { text-shadow: 0 1px 3px rgba(0, 0, 0, .65); }
+.w-title { display: flex; align-items: center; gap: 10px; }
+.w-title .w-glyph { --g-size: 26px; }
+.widget[data-hide~="title"] .widget-body > h2:not(.w-title), .widget[data-hide~="title"] .w-title-text { display: none; }
+
+/* Éléments masqués d'un bloc */
+.widget[data-hide~="buttons"] .widget-body .actions { display: none; }
+.widget[data-widget="clock"][data-hide~="date"] .today { display: none; }
+.widget[data-widget="weather"][data-hide~="details"] .detail,
+.widget[data-widget="weather"][data-hide~="forecast"] .days,
+.widget[data-widget="weather"][data-hide~="source"] .source { display: none; }
+.widget[data-widget="agenda"][data-hide~="date"] .today-date,
+.widget[data-widget="agenda"][data-hide~="free"] .next-free,
+.widget[data-widget="agenda"][data-hide~="gauge"] .gauge { display: none; }
+.widget[data-widget="tasks"][data-hide~="rings"] .widget-rings,
+.widget[data-widget="habits"][data-hide~="rings"] .widget-rings { display: none; }
+.widget[data-widget="studies"][data-hide~="rings"] .study-rings,
+.widget[data-widget="studies"][data-hide~="list"] .watch-list { display: none; }
+.widget[data-widget="kitchen"][data-hide~="shop"] .w-shop,
+.widget[data-widget="kitchen"][data-hide~="urgent"] .w-urgent { display: none; }
+.widget[data-widget="extras"][data-hide~="departure"] [data-action="w-departure"],
+.widget[data-widget="extras"][data-hide~="plants"] .w-plants,
+.widget[data-widget="extras"][data-hide~="next"] .w-next,
+.widget[data-widget="extras"][data-hide~="sport"] .w-sport { display: none; }
+.widget[data-widget="music"][data-hide~="sounds"] .mu-sounds,
+.widget[data-widget="music"][data-hide~="sounds"] .mu-volume { display: none; }
+.widget[data-widget="shortcuts"][data-hide~="labels"] .shortcut span { display: none; }
+
+/* Éditeur de style */
+.style-preview { display: flex; align-items: center; justify-content: center; min-height: 96px; padding: 14px; }
+.style-preview .card { width: 100%; margin: 0; }
+.style-tabs { flex-wrap: wrap; }
+.style-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.style-row .seg button, .modal-box .seg button, .gp .seg button { padding: 0 12px; font-size: 14px; }
+.modal-box .seg, .gp .seg { flex-wrap: wrap; }
+.style-thumb { width: 96px; height: 72px; object-fit: cover; border-radius: 10px; }
+.font-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.font-list .choice { min-height: 44px; }
+.module-look { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Rubriques avec une icône choisie */
+.rail-item .glyph { --g-size: 26px; }
+.section-icon .glyph, .chip .glyph { --g-size: 24px; }
+.shortcut .glyph { --g-size: 24px; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+
+/* Thèmes (0.18.0) : police, arrondis, bordures, ombres, espacement, fond de l'application. */
+:root[data-font] body { font-family: var(--app-font); }
+:root[data-radius="square"] .card, :root[data-radius="square"] .modal-box, :root[data-radius="square"] .gp-box { border-radius: 8px; }
+:root[data-radius="square"] .btn, :root[data-radius="square"] .choice { border-radius: 8px; }
+:root[data-radius="round"] .card, :root[data-radius="round"] .modal-box { border-radius: 30px; }
+:root[data-radius="round"] .btn { border-radius: 22px; }
+:root[data-border="none"] .card { border-color: transparent; }
+:root[data-border="thin"] .card { border-color: var(--line); }
+:root[data-border="thick"] .card { border-width: 2px; border-color: var(--line); }
+:root[data-shadow="soft"] .card { box-shadow: 0 3px 10px rgba(20, 16, 40, .1); }
+:root[data-shadow="strong"] .card { box-shadow: 0 8px 22px rgba(20, 16, 40, .22); }
+:root[data-density="compact"] .board { gap: 10px; }
+:root[data-density="compact"] .card { padding: 12px 14px; }
+:root[data-density="airy"] .board { gap: 22px; }
+:root[data-density="airy"] .card { padding: 22px 24px; }
+.kot-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; background-position: center; background-size: cover; pointer-events: none; }
+.kot-veil { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.kot-veil.dark { background: #000000; }
+.kot-veil.light { background: #ffffff; }
+:root[data-backdrop] .page-head, :root[data-backdrop] .home-tools:not(:empty) { padding: 6px 10px; border-radius: 14px; background: var(--bg); }
+.theme-list li .actions { margin: 0; }
+.rule-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+/* Mes thèmes (Réglages > Apparence) : petit aperçu, nom, puis les boutons sur leur propre ligne (J13). */
+.theme-list li { flex-wrap: wrap; }
+.theme-list li > .preview { flex: 0 0 96px; width: 96px; height: 60px; }
+.theme-list li > .actions { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; margin: 0; }
+/* Réglages > Rubriques : bouton « Icône » et interrupteur côte à côte (empilés depuis la 0.17.0, J13). */
+.entries li > .module-look { flex: 0 0 auto; flex-direction: row; }
