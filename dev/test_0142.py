@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout de la 0.16.0 : base de données moins sollicitée (lectures gardées en mémoire
+"""Tests de bout en bout de la 0.18.0 : base de données moins sollicitée (lectures gardées en mémoire
 jusqu'à la prochaine écriture ; bloc Sauvegarde qui ne relit plus toute la base) ; mesure de la base dans Réglages > Version.
 
 Chromium, pas Safari 15. Usage : python3 dev/test_0142.py <dossier_captures>
@@ -19,7 +19,7 @@ import test_0100 as t10
 import perf
 from test_j1 import OUT, button, check, expect, go, title, notes, rows
 
-APP = "0.16.0"
+APP = "0.18.0"
 COUNT = """() => { window.__tx = []; const orig = IDBDatabase.prototype.transaction;
   IDBDatabase.prototype.transaction = function (names, mode) {
     window.__tx.push({ names: Array.isArray(names) ? names.slice() : [names], mode: mode || 'readonly', db: this.name });
@@ -30,7 +30,7 @@ COUNT = """() => { window.__tx = []; const orig = IDBDatabase.prototype.transact
 def tx(page):
     found = page.evaluate("window.__tx")
     page.evaluate("window.__tx = []")
-    return [t for t in found if t["db"] == "kot-data"]
+    return [t for t in found if t["db"] in ("kot-data", "kot-media")]
 
 
 def flow(browser, url):
@@ -132,9 +132,25 @@ def at_rest(browser, url):
       await a.dispatch('plants.add', { name: 'Plante d\\'essai', every: 3, last: '2026-12-01' });
       await a.dispatch('workouts.add', { date: '2026-12-09', kind: 'Course', minutes: 30, distance: '5' });
       await a.dispatch('music.set', { playlists: [{ title: 'Essai', link: 'spotify:playlist:37i9dQZF1DX8NTLI2TtZa6' }] }); }""")
+    # 0.18.0 : une photo (image fabriquée ici) et un style sur chaque bloc, icônes, police, taille du texte.
+    page.evaluate("""async () => {
+      const m = await import('./releases/""" + APP + """/js/data/media.js');
+      const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
+      const x = c.getContext('2d'); x.fillStyle = '#3080c0'; x.fillRect(0, 0, 1200, 800);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+      const id = await m.addPhoto(new File([blob], 'essai.png', { type: 'image/png' }));
+      const a = await import('./releases/""" + APP + """/js/core/actions.js');
+      const icon = { k: 'e', c: '📚' };
+      for (const w of ['reminders', 'agenda', 'studies', 'tasks', 'habits', 'blocus', 'time', 'budget', 'kitchen', 'extras', 'music', 'clock', 'weather', 'notes', 'backup', 'shortcuts']) {
+        await a.dispatch('widget.style', { id: w, style: { bg: w === 'agenda' || w === 'clock' ? 'photo' : 'gradient', photo: id, color: '#2a2f6b', color2: '#7c8cff', icon, font: 'futura', scale: '1.15', count: 5 } });
+      }
+      await a.dispatch('modules.look', { id: 'kitchen', icon, color: '#ff6b6b' });
+      // 0.18.0 : thème personnel avec photo de fond, ambiance programmée.
+      await a.dispatch('themes.setCustom', { list: [{ id: 'essai', name: 'Essai', base: 'bento', tiles: 'pastel', font: 'futura', backdrop: { kind: 'photo', photo: id } }] });
+      await a.dispatch('themes.setSchedule', { rules: [{ kind: 'season', season: 'autumn', theme: 'custom:essai' }] }); }""")
     routes = ["accueil", "musique", "ambiance", "extras", "extras/rendez-vous", "extras/plantes", "extras/sport", "cuisine", "cuisine/courses", "cuisine/recettes", "cuisine/placards", "etudes", f"etudes/{s['id']}", "agenda", "blocus", f"blocus/{b['id']}", "temps", "budget", "habitudes",
               "taches", "notes", "rubriques", "plus", "reglages", "reglages/version", "reglages/donnees", "reglages/instantanes",
-              "reglages/historique", "reglages/apparence", "reglages/rubriques", "accueil"]
+              "reglages/historique", "reglages/apparence", "reglages/rubriques", "reglages/veille", "accueil"]
 
     def quiet(label):
         page.wait_for_timeout(1200)
@@ -150,6 +166,10 @@ def at_rest(browser, url):
     for route in routes:
         go(page, route)
         results.append(quiet(route))
+    # 0.18.0 : tableau de veille ouvert (écran Informatif : agenda, tâches, habitudes, échéances…).
+    page.evaluate("async () => { const m = await import('./releases/" + APP + "/js/core/modes.js'); await m.openMode('board'); }")
+    results.append(quiet("veille : tableau Informatif"))
+    page.mouse.click(5, 5)
     # Minuteur en cours : une mise à jour par seconde à l'écran, mais aucune lecture de la base.
     go(page, "accueil")
     page.locator('[data-action="w-pomodoro"]').click()

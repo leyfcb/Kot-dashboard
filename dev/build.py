@@ -18,7 +18,7 @@ RELEASES = SITE / "releases"
 # Versions déjà publiées : leurs dossiers ne changent JAMAIS (décision D22).
 # Après publication d'une version, l'ajouter ici avec l'empreinte de ses fichiers.
 PUBLISHED = Path(__file__).resolve().parent / "published.json"
-RECOMMENDED = "0.16.0"
+RECOMMENDED = "0.18.0"
 
 # numéro, nom, date, marque (None = version de l'application), styles dans l'ordre
 ENTRIES = [
@@ -78,6 +78,9 @@ ENTRIES = [
     ("0.16.0", "Musique, Ambiance et Extras (avant de partir, rendez-vous, plantes, sport)", "2026-12-06", None,
      ["css/tokens.css", "css/base.css", "css/layout.css", "css/components.css", "css/dashboard.css", "css/charts.css",
       "css/sections.css", "css/agenda.css", "css/tasks.css", "css/studies.css", "css/blocus.css", "css/time.css", "css/budget.css", "css/kitchen.css", "css/extras.css", "css/modes.css"]),
+    ("0.18.0", "Personnalisation : icônes, style des blocs, photos, thèmes et ambiances, tableau de veille ; Cuisine et Extras dans les raccourcis", "2026-12-07", None,
+     ["css/tokens.css", "css/base.css", "css/layout.css", "css/components.css", "css/dashboard.css", "css/charts.css",
+      "css/sections.css", "css/agenda.css", "css/tasks.css", "css/studies.css", "css/blocus.css", "css/time.css", "css/budget.css", "css/kitchen.css", "css/extras.css", "css/custom.css", "css/veille.css", "css/modes.css"]),
 ]
 
 

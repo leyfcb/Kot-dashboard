@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout de la 0.16.0 : Cuisine (J11) — liste de courses seule, produits habituels, recettes,
+"""Tests de bout en bout de la 0.18.0 : Cuisine (J11) — liste de courses seule, produits habituels, recettes,
 repas de la semaine, liste depuis les repas, courses terminées (Budget, placards), placards et anti-gaspillage,
 mode Cuisine pas à pas avec minuteur, bloc d'accueil Repas ; garde-fou des lectures en boucle.
 
@@ -15,7 +15,7 @@ import test_agenda as ag
 from test_j1 import OUT, LANDSCAPE, PORTRAIT, button, check, expect, go, title
 from test_090 import modal, wait, stored, one
 
-APP = "0.16.0"
+APP = "0.18.0"
 PASTA = """200 g spaghetti ; 0,60
 2 oignons ; 0,40
 1 boîte de tomates pelées ; 0,89

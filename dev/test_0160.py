@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de bout en bout de la 0.16.0 (J12) : Musique (raccourcis Spotify, sons d'ambiance, mode Musique),
+"""Tests de bout en bout de la 0.18.0 (J12) : Musique (raccourcis Spotify, sons d'ambiance, mode Musique),
 Ambiance (paysages, diaporama, veille), Extras (avant de partir, rendez-vous dans l'agenda, plantes, sport),
 blocs d'accueil Au kot et Musique.
 
@@ -15,7 +15,7 @@ import test_agenda as ag
 from test_j1 import OUT, PORTRAIT, button, check, expect, go, title
 from test_090 import modal, wait, stored, one
 
-APP = "0.16.0"
+APP = "0.18.0"
 LINK = "https://open.spotify.com/intl-fr/playlist/37i9dQZF1DX8NTLI2TtZa6?si=abc123"
 
 
