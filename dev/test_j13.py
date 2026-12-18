@@ -24,7 +24,7 @@ import test_agenda as ag
 import test_0142 as t142
 from test_j1 import OUT, button, check, expect, go, title, notes, rows
 
-APP = "0.18.1"
+APP = "0.19.0"
 OLD = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 LANDSCAPE = {"width": 1024, "height": 748}
 PORTRAIT = {"width": 768, "height": 1004}
