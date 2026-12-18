@@ -1,0 +1,37 @@
+/* Modes plein écran. Animations limitées à transform et opacity. */
+.mode { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000; color: #f2f3ff; cursor: pointer; touch-action: none; }
+.mode:focus { outline: none; }
+.mode.on-theme { background: var(--bg); color: var(--text); }
+.mode-content { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 94%; text-align: center; transition: transform 2s ease-in-out, opacity 2s; }
+.mode.dim .mode-content { opacity: .35; }
+.mode-time { font-size: 27vw; font-weight: 200; font-variant-numeric: tabular-nums; line-height: 1; }
+.mode-date { font-size: 4.2vw; opacity: .8; }
+.mode-weather-box { min-height: 1px; }
+.mode-weather { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; font-size: 3.4vw; opacity: .9; }
+.mode-weather .icon { width: 5.2vw; height: 5.2vw; color: var(--accent); }
+/* Fond noir : avec Bento et Soleil l'accent est foncé, on prend la couleur claire du bouton « + » (--add). */
+.mode.on-black .mode-weather .icon { color: var(--add, var(--accent)); }
+.mode-weather small { color: inherit; font-size: 3vw; opacity: .75; }
+.mode-temp { font-size: 5vw; font-weight: 300; }
+.mode-hint { margin-top: 3vh; font-size: 2.4vw; opacity: .45; animation: fade-out 1s ease 8s forwards; }
+.mode.dim .mode-hint { display: none; }
+@keyframes fade-out { to { opacity: 0; } }
+
+@media (orientation: landscape) {
+  .mode-time { font-size: min(27vw, 42vh); }
+}
+
+/* Menu « Modes » */
+button.row { width: 100%; font: inherit; text-align: left; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.row.soon { border-style: dashed; background: transparent; color: var(--muted); }
+
+/* Mode Étude (0.11.0) */
+.study-mode .mode-content { gap: 14px; }
+.study-now { font-size: 3vw; opacity: .7; font-variant-numeric: tabular-nums; }
+.study-big { font-size: 20vw; font-weight: 200; font-variant-numeric: tabular-nums; line-height: 1; color: var(--subject, #b58cff); }
+.study-what { font-size: 3.2vw; }
+.study-session { min-height: 1em; font-size: 2.6vw; opacity: .8; }
+.study-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 2vh; }
+.study-btn { min-width: 140px; min-height: 52px; padding: 0 22px; border: 2px solid var(--subject, #b58cff); border-radius: 26px; background: transparent; color: inherit; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.study-btn:active { background: var(--subject, #b58cff); color: #000; }
+@media (orientation: landscape) { .study-big { font-size: min(20vw, 34vh); } }
