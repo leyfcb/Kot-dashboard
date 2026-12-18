@@ -19,7 +19,7 @@ import test_0100 as t10
 import perf
 from test_j1 import OUT, button, check, expect, go, title, notes, rows
 
-APP = "0.18.1"
+APP = "0.19.0"
 COUNT = """() => { window.__tx = []; const orig = IDBDatabase.prototype.transaction;
   IDBDatabase.prototype.transaction = function (names, mode) {
     window.__tx.push({ names: Array.isArray(names) ? names.slice() : [names], mode: mode || 'readonly', db: this.name });

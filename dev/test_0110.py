@@ -15,7 +15,7 @@ from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go
 from test_090 import modal, wait, one, add_subject
 from test_0100 import new_blocus, add_block
 
-APP = "0.18.1"
+APP = "0.19.0"
 day = ag.day
 stored = ag.stored
 
@@ -172,6 +172,8 @@ def blocus_link(browser, url):
     wait(page)
     page.locator(".bl-row").first.click()
     wait(page, 500)
+    page.locator('[data-tab="progress"]').click()  # 0.19.0 : l'avancement a son onglet
+    wait(page, 400)
     card = page.locator(f'.bl-subject[data-subject="{s["id"]}"]').inner_text()
     check("Blocus : temps mesuré affiché pour la matière", "Temps mesuré" in card and "30 min" in card, card)
     context.close()

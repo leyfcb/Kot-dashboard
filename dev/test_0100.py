@@ -14,7 +14,7 @@ import test_agenda as ag
 from test_j1 import LANDSCAPE, PORTRAIT, OUT, button, check, expect, go
 from test_090 import modal, wait, one, add_subject
 
-APP = "0.18.1"
+APP = "0.19.0"
 day = ag.day
 stored = ag.stored
 
@@ -39,7 +39,25 @@ def add_exam(page, title, offset):
     wait(page)
 
 
-def new_blocus(page, name, start, end):
+def sessions(page):
+    """Sessions d'étude seulement (depuis la 0.19.0, chaque jour reçoit aussi ses pauses d'office)."""
+    return [x for x in stored(page, "studyblocks") if x.get("kind") != "pause"]
+
+
+def tab(page, name):
+    page.locator(f'[data-tab="{name}"]').click()
+    wait(page)
+
+
+def day_tab(page):
+    """Depuis la 0.19.0, un blocus s'ouvre sur le calendrier : la vue d'origine est l'onglet « Jour »."""
+    tab = page.locator('[data-tab="day"][aria-pressed="false"]')
+    if tab.count():
+        tab.click()
+        wait(page)
+
+
+def new_blocus(page, name, start, end, day_view=True):
     go(page, "blocus")
     wait(page)
     page.locator('[data-action="new-blocus"]').click()
@@ -50,10 +68,13 @@ def new_blocus(page, name, start, end):
     button(box, "Enregistrer").click()
     expect(modal(page)).to_have_count(0)
     wait(page, 500)
+    if day_view:
+        day_tab(page)
     return one(page, "blocus", name=name)
 
 
 def add_block(page, slot=None, start=None, end=None, chapter=None, expect_error=None):
+    day_tab(page)
     page.locator('[data-action="new-block"]').click()
     box = modal(page)
     if slot:
@@ -113,12 +134,14 @@ def blocus_flow(browser, url):
     check("Frise : l'examen dans le blocus est marqué, pas celui d'après",
           page.locator(f'.bl-day.bl-exam[data-day="{day(12)}"]').count() == 1 and page.locator(".bl-exam").count() == 1)
     check("Frise : aujourd'hui choisi au départ", page.locator(f'.bl-day.bl-picked[data-day="{day(0)}"]').count() == 1)
+    tab(page, "progress")
     main = page.locator("main").inner_text()
-    check("Prochain examen annoncé", "Écrit" in main and "GEO1000" in main, main[:400])
+    check("Prochain examen annoncé (onglet Avancement)", "Écrit" in main and "GEO1000" in main, main[:400])
     check("Pas de « À surveiller » dans le blocus", "surveiller" not in main.lower())
+    tab(page, "day")
 
     add_block(page, slot="14:30–16:30", chapter="Minéraux")
-    blocks = stored(page, "studyblocks")
+    blocks = sessions(page)
     check("Session d'étude : créneau 14:30–16:30, chapitre, matière",
           len(blocks) == 1 and blocks[0]["start"] == "14:30" and blocks[0]["end"] == "16:30" and len(blocks[0]["chapters"]) == 1 and blocks[0]["subject"] == s["id"], str(blocks))
     add_block(page, start="18:00", end="17:00", expect_error="La fin est avant le début")
@@ -130,28 +153,32 @@ def blocus_flow(browser, url):
     page.locator(f'.bl-day[data-day="{day(3)}"]').click()
     wait(page)
     add_block(page, start="09:00", end="10:30")
-    check("Trois sessions d'étude enregistrées", len(stored(page, "studyblocks")) == 3)
+    check("Trois sessions d'étude enregistrées", len(sessions(page)) == 3)
 
     page.locator(f'.bl-day[data-day="{day(-1)}"]').click()
     wait(page)
     page.locator('.bl-block button[aria-label$=" faite"]').first.click()
     wait(page, 500)
-    done = [x for x in stored(page, "studyblocks") if x["done"]]
+    done = [x for x in sessions(page) if x["done"]]
     check("« Fait » coche la session d'étude", len(done) == 1 and done[0]["date"] == day(-1))
+    tab(page, "progress")
     main = page.locator("main").inner_text()
     check("Avancement : 1 faite sur 3, 2 h faites sur 5 h 30 prévues", "2 h faites sur 5 h 30 prévues" in main, main[:600])
     card = page.locator(f'.bl-subject[data-subject="{s["id"]}"]').inner_text()
-    check("Avancement de la matière : sessions, heures, chapitres prêts", "1 / 3 faites" in card and "0 / 3 prêts" in card and "0 / 3 finis" in card, card)
+    check("Avancement de la matière : sessions, heures, chapitres prêts", "1 / 3 faites" in card and "0 / 3 prêts" in card and "0 / 3 étudiés" in card, card)
     page.screenshot(path=str(OUT / "0100-blocus.png"), full_page=True)
+    tab(page, "day")
 
     # Chapitre visé coché « fini » dans la session du jour.
     page.locator(f'.bl-day[data-day="{day(0)}"]').click()
     wait(page)
     page.locator(".bl-chapters .step").first.click()
     wait(page, 500)
-    fin = [x for x in stored(page, "studyblocks") if x["finished"]]
+    fin = [x for x in sessions(page) if x["finished"]]
+    tab(page, "progress")
     card = page.locator(f'.bl-subject[data-subject="{s["id"]}"]').inner_text()
-    check("Chapitre fini pendant la session : compté pour la matière", len(fin) == 1 and "1 / 3 finis" in card, card)
+    check("Chapitre fini pendant la session : compté pour la matière (étudié)", len(fin) == 1 and "1 / 3 étudiés" in card, card)
+    tab(page, "day")
 
     # Modifier une session : passer à 2 h.
     page.locator(f'.bl-day[data-day="{day(3)}"]').click()
@@ -162,7 +189,7 @@ def blocus_flow(browser, url):
     button(box, "Enregistrer").click()
     expect(modal(page)).to_have_count(0)
     wait(page)
-    check("Modifier une session d'étude", any(x["end"] == "11:00" for x in stored(page, "studyblocks")))
+    check("Modifier une session d'étude", any(x["end"] == "11:00" for x in sessions(page)))
 
     # Agenda : les sessions apparaissent en lecture seule ; toucher ouvre le blocus.
     go(page, "agenda")
@@ -177,7 +204,7 @@ def blocus_flow(browser, url):
     go(page, "reglages/donnees")
     wait(page, 600)
     text = page.locator("main").inner_text()
-    check("Sauvegarde : blocus et sessions d'étude comptés", "1 blocus" in text and "3 sessions d'étude" in text, text[:500])
+    check("Sauvegarde : blocus et éléments du blocus comptés", "1 blocus" in text and "éléments du blocus (sessions et pauses)" in text, text[:500])
 
     # Clôture : bilan figé.
     go(page, f"blocus/{b['id']}")
@@ -197,7 +224,7 @@ def blocus_flow(browser, url):
     wait(page)
     button(page.locator(".page-head"), "Rouvrir").click()
     wait(page, 500)
-    check("Rouvrir : le planning revient", page.locator(".bl-frise").count() == 1 and not one(page, "blocus", name="Blocus d'essai")["closed"])
+    check("Rouvrir : le calendrier revient", page.locator(".bc-grid").count() == 1 and not one(page, "blocus", name="Blocus d'essai")["closed"])
 
     # Suppression et restauration.
     button(page.locator(".page-head"), "Modifier").click()
@@ -209,15 +236,17 @@ def blocus_flow(browser, url):
     wait(page, 500)
     check("Restaurer : le blocus revient", one(page, "blocus", name="Blocus d'essai") is not None and page.locator(".bl-row").count() == 1)
 
-    # Pauses et enchaînement : après 8:30–10:30, pause 30 min, la session suivante propose 11:00–13:00.
+    # Pauses et enchaînement : après 8:30–10:30, la pause 10:30–11:00 est déjà là (mise d'office, 0.19.0) ;
+    # le bouton « Pause » ne la double pas ; la session suivante propose 11:00–13:00.
     page.locator(".bl-row").first.click()
     wait(page)
+    day_tab(page)
     page.locator(f'.bl-day[data-day="{day(-1)}"]').click()
     wait(page)
     page.locator('[data-action="pause"]').click()
     wait(page, 400)
-    pause = [x for x in stored(page, "studyblocks") if x.get("kind") == "pause"]
-    check("Pause : 30 min juste après la session (10:30–11:00)", len(pause) == 1 and pause[0]["start"] == "10:30" and pause[0]["end"] == "11:00", str(pause))
+    pause = [x for x in stored(page, "studyblocks") if x.get("kind") == "pause" and x["date"] == day(-1) and x["start"] == "10:30"]
+    check("Pause : déjà mise d'office juste après la session (10:30–11:00), pas de doublon", len(pause) == 1 and pause[0]["end"] == "11:00", str(pause))
     page.locator('[data-action="new-block"]').click()
     box = modal(page)
     check("Session suivante : proposée à 11:00–13:00", box.locator('input[aria-label="Début"]').input_value() == "11:00" and box.locator('input[aria-label="Fin"]').input_value() == "13:00")
@@ -226,21 +255,23 @@ def blocus_flow(browser, url):
     wait(page)
     page.locator('[data-action="lunch"]').click()
     wait(page, 400)
-    lunch = [x for x in stored(page, "studyblocks") if x.get("label") == "Pause de midi"]
-    check("Pause de midi : 1 h 30 (13:00–14:30)", len(lunch) == 1 and lunch[0]["start"] == "13:00" and lunch[0]["end"] == "14:30", str(lunch))
+    lunch = [x for x in stored(page, "studyblocks") if x.get("label") == "Pause de midi" and x["date"] == day(-1)]
+    check("Pause de midi : déjà là (13:00–14:30), pas de doublon", len(lunch) == 1 and lunch[0]["start"] == "13:00" and lunch[0]["end"] == "14:30", str(lunch))
+    tab(page, "progress")
     main = page.locator("main").inner_text()
     check("Les pauses ne comptent pas dans les heures d'étude", "sur 8 h prévues" in main, main[:300])
+    tab(page, "day")
 
-    # Créneaux modifiables.
+    # Durée des pauses modifiable (les créneaux du blocus sont devenus les cases du calendrier en 0.19.0).
     page.locator('[data-action="blocus-slots"]').click()
     box = modal(page)
-    box.locator('input[aria-label="Début du créneau 1"]').fill("08:00")
+    check("« Durée des pauses » : plus de liste de créneaux", box.locator('input[aria-label="Début du créneau 1"]').count() == 0)
     box.locator('input[aria-label="Durée de la pause (minutes)"]').fill("20")
     button(box, "Enregistrer").click()
     expect(modal(page)).to_have_count(0)
     wait(page, 400)
     saved = [r for r in base.rows(page, "settings") if r["id"] == "slots"]
-    check("Créneaux du blocus et pause modifiés et enregistrés", saved and saved[0]["value"]["blocus"][0]["start"] == "08:00" and saved[0]["value"]["pause"] == 20, str(saved)[:300])
+    check("Durée de la pause modifiée et enregistrée", saved and saved[0]["value"]["pause"] == 20, str(saved)[:300])
     check("Bouton pause mis à jour", "Pause (20 min)" in page.locator('[data-action="pause"]').inner_text())
 
     # Barre de raccourcis.
@@ -290,7 +321,7 @@ def upgrade(browser, url=None):
     new_blocus(page, "Blocus gardé", day(0), day(10))
     add_block(page, slot="8:30–10:30")
     check("Mise à jour vers la 0.10.0 : matière gardée, blocus créé",
-          one(page, "subjects", name="Gardée") is not None and len(stored(page, "studyblocks")) == 1)
+          one(page, "subjects", name="Gardée") is not None and len(sessions(page)) == 1)
     go(page, "reglages/version")
     page.locator("li", has_text="0.9.0").get_by_role("button", name="Revenir à cette version").click()
     button(page.locator(".modal"), "Continuer").click()
